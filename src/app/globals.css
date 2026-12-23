@@ -1,38 +1,40 @@
 @import "tailwindcss";
 
 :root {
-  --bg-canvas: #07090d;
-  --bg-surface: rgba(15, 19, 27, 0.78);
-  --bg-elevated: rgba(23, 29, 41, 0.88);
-  --border-subtle: rgba(255, 255, 255, 0.08);
-  --border-strong: rgba(255, 255, 255, 0.18);
-  --text-primary: #f5f7fa;
-  --text-secondary: #9aa4b5;
-  --text-muted: #647084;
-  --accent: #1ed760;
-  --accent-soft: rgba(30, 215, 96, 0.14);
-  --accent-glow: rgba(30, 215, 96, 0.35);
+  --bg-canvas: #0b0b0d;
+  --bg-panel: rgba(18, 18, 22, 0.78);
+  --bg-elevated: rgba(27, 27, 34, 0.9);
+  --bg-paper: #f2efe9;
+  --ink-paper: #0b0b0d;
+  --border-hairline: rgba(255, 255, 255, 0.11);
+  --border-strong: rgba(255, 255, 255, 0.28);
+  --text-primary: #f5f3ee;
+  --text-secondary: #a4a8b3;
+  --text-muted: #6e7380;
+  --accent: #c8ff00;
+  --accent-soft: rgba(200, 255, 0, 0.12);
+  --accent-glow: rgba(200, 255, 0, 0.35);
   --gold: #f4c95d;
 }
 
-[data-accent="amber"] {
-  --accent: #f4b942;
-  --accent-soft: rgba(244, 185, 66, 0.15);
-  --accent-glow: rgba(244, 185, 66, 0.35);
+[data-accent="emerald"] {
+  --accent: #1ed760;
+  --accent-soft: rgba(30, 215, 96, 0.14);
+  --accent-glow: rgba(30, 215, 96, 0.35);
 }
 
-[data-accent="cyan"] {
-  --accent: #38bdf8;
-  --accent-soft: rgba(56, 189, 248, 0.14);
-  --accent-glow: rgba(56, 189, 248, 0.35);
+[data-accent="vermilion"] {
+  --accent: #ff5733;
+  --accent-soft: rgba(255, 87, 51, 0.15);
+  --accent-glow: rgba(255, 87, 51, 0.35);
 }
 
 @theme inline {
   --color-background: var(--bg-canvas);
   --color-foreground: var(--text-primary);
-  --font-display: var(--font-syne);
-  --font-sans: var(--font-jakarta);
-  --font-mono: var(--font-jetbrains-mono);
+  --font-serif: var(--font-instrument-serif);
+  --font-sans: var(--font-space-grotesk);
+  --font-mono: var(--font-ibm-plex-mono);
 }
 
 html {
@@ -44,42 +46,43 @@ html {
 body {
   background-color: var(--bg-canvas);
   color: var(--text-primary);
-  font-family: var(--font-jakarta), system-ui, sans-serif;
+  font-family: var(--font-space-grotesk), system-ui, sans-serif;
   overflow-x: hidden;
 }
 
-.font-display {
-  font-family: var(--font-syne), var(--font-jakarta), sans-serif;
+.font-editorial {
+  font-family: var(--font-instrument-serif), Georgia, serif;
 }
 
 .font-mono-num {
-  font-family: var(--font-jetbrains-mono), monospace;
+  font-family: var(--font-ibm-plex-mono), monospace;
   font-variant-numeric: tabular-nums;
 }
 
-.glass-panel {
-  background: var(--bg-surface);
-  border: 1px solid var(--border-subtle);
-  backdrop-filter: blur(18px);
-  -webkit-backdrop-filter: blur(18px);
+/* Sharp architectural panel — translucent so 3D terrain remains crisp behind it */
+.press-panel {
+  background: var(--bg-panel);
+  border: 1px solid var(--border-hairline);
 }
 
-.glass-panel-hover {
-  transition: border-color 0.25s ease, transform 0.25s ease, background-color 0.25s ease;
+.press-panel-hover {
+  transition: border-color 0.25s ease, background-color 0.25s ease, transform 0.25s ease;
 }
 
-.glass-panel-hover:hover {
-  border-color: var(--border-strong);
+.press-panel-hover:hover {
+  border-color: var(--accent);
   background: var(--bg-elevated);
 }
 
-/* Subtle analog film grain overlay */
-.grain-overlay {
-  background-image: radial-gradient(rgba(255, 255, 255, 0.04) 1px, transparent 0);
-  background-size: 24px 24px;
+/* Vinyl disc peeking behind album sleeve on hover */
+.vinyl-disc-peek {
+  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-/* Gentle CSS sway fallback when reduced motion is off */
+.group:hover .vinyl-disc-peek {
+  transform: translateX(26%) rotate(38deg);
+}
+
 @keyframes slowSpin {
   from {
     transform: rotate(0deg);
@@ -90,30 +93,46 @@ body {
 }
 
 .vinyl-spin {
-  animation: slowSpin 24s linear infinite;
+  animation: slowSpin 18s linear infinite;
+}
+
+@keyframes eqPulse {
+  0%, 100% {
+    transform: scaleY(0.35);
+  }
+  50% {
+    transform: scaleY(1);
+  }
+}
+
+.eq-bar {
+  transform-origin: bottom;
+  animation: eqPulse 0.9s ease-in-out infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
   }
-  .vinyl-spin {
+  .vinyl-spin,
+  .eq-bar {
     animation: none;
+  }
+  .group:hover .vinyl-disc-peek {
+    transform: none;
   }
 }
 
-/* Custom sleek scrollbar */
 ::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
+  width: 7px;
+  height: 7px;
 }
 ::-webkit-scrollbar-track {
-  background: #07090d;
+  background: #0b0b0d;
 }
 ::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.14);
-  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.16);
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(255, 255, 255, 0.26);
+  background: var(--accent);
 }

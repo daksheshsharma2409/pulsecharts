@@ -88,31 +88,29 @@ export default async function TrackDetailPage({
         )}
       </div>
 
-      <section className="glass-panel relative overflow-hidden rounded-3xl p-6 sm:p-10 space-y-8">
-        <div className="pointer-events-none absolute -right-20 -top-20 h-64 w-64 rounded-full bg-[var(--accent-soft)] blur-3xl" />
-
+      <section className="press-panel relative overflow-hidden p-6 sm:p-10 space-y-8">
         <div className="relative z-10 flex flex-col gap-6 sm:flex-row sm:items-center">
           <Artwork
             src={album?.image ?? track.artists?.[0]?.image}
             alt={track.name}
             size={180}
-            rounded="xl"
+            rounded="md"
             className="shadow-2xl"
           />
 
           <div className="space-y-3 min-w-0 flex-1">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[var(--accent)]">
+              <span className="font-mono-num text-[11px] font-semibold uppercase tracking-[0.2em] text-[var(--accent)]">
                 Track Dossier
               </span>
               {track.explicit && (
-                <span className="rounded bg-white/15 px-1.5 py-0.5 text-[10px] font-bold text-white">
+                <span className="border border-white/25 px-1.5 py-0.5 font-mono-num text-[10px] font-bold text-white">
                   EXPLICIT
                 </span>
               )}
             </div>
 
-            <h1 className="font-display text-3xl sm:text-4xl font-extrabold tracking-tight text-white">
+            <h1 className="font-editorial text-4xl sm:text-5xl tracking-tight text-white">
               {track.name}
             </h1>
 
@@ -145,7 +143,7 @@ export default async function TrackDetailPage({
                 <Link
                   key={artist.id}
                   href={`/artists/${artist.id}`}
-                  className="glass-panel-hover flex items-center justify-between gap-3 rounded-2xl border border-white/10 bg-black/40 p-3"
+                  className="press-panel press-panel-hover flex items-center justify-between gap-3 p-3"
                 >
                   <div className="flex items-center gap-3 min-w-0">
                     <Artwork
@@ -178,7 +176,7 @@ export default async function TrackDetailPage({
                   <Link
                     key={alb.id}
                     href={`/albums/${alb.id}`}
-                    className="glass-panel-hover flex items-center justify-between gap-3 rounded-2xl border border-white/10 bg-black/40 p-3"
+                    className="press-panel press-panel-hover flex items-center justify-between gap-3 p-3"
                   >
                     <div className="flex items-center gap-3 min-w-0">
                       <Artwork src={alb.image} alt={alb.name} size={40} rounded="md" />

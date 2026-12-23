@@ -17,16 +17,16 @@ export default function ErrorPage({
 
   return (
     <main className="relative flex min-h-screen flex-col items-center justify-center overflow-hidden px-6 py-20 text-center">
-      <div className="glass-panel relative z-10 flex max-w-md flex-col items-center gap-5 rounded-3xl p-8 sm:p-10 shadow-2xl">
-        <div className="flex h-16 w-16 items-center justify-center rounded-2xl border border-rose-500/30 bg-rose-500/15 text-rose-300">
+      <div className="press-panel relative z-10 flex max-w-md flex-col items-center gap-5 p-8 sm:p-10 shadow-2xl">
+        <div className="flex h-16 w-16 items-center justify-center border border-rose-500/30 bg-rose-500/15 text-rose-300">
           <AlertTriangle className="h-8 w-8" aria-hidden="true" />
         </div>
 
         <div className="space-y-2">
-          <span className="text-[11px] font-semibold uppercase tracking-[0.2em] text-rose-300">
+          <span className="font-mono-num text-[11px] font-semibold uppercase tracking-[0.2em] text-rose-300">
             Playback Interrupted
           </span>
-          <h1 className="font-display text-2xl font-bold text-white">
+          <h1 className="font-editorial text-3xl text-white">
             Something skipped a beat
           </h1>
           <p className="text-sm leading-relaxed text-[var(--text-secondary)]">

@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { ChevronDown, ChevronUp, Disc3 } from "lucide-react";
+import { ChevronDown, ChevronUp } from "lucide-react";
 import { Artwork } from "@/components/Artwork";
 import { IndicatorBadge, SectionEmptyCard } from "@/components/StateCards";
 import { formatListeningTime } from "@/lib/format";
@@ -17,14 +17,14 @@ export function TopAlbumsSection({ albums }: TopAlbumsSectionProps) {
   const visible = expanded ? albums : albums.slice(0, 8);
 
   return (
-    <section id="albums" aria-labelledby="albums-heading" className="space-y-4">
-      <div className="flex flex-wrap items-end justify-between gap-3">
+    <section id="albums" aria-labelledby="albums-heading" className="space-y-6">
+      <div className="flex flex-wrap items-end justify-between gap-3 border-b border-white/15 pb-4">
         <div>
-          <span className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[var(--accent)]">
-            Sleeve Collection
+          <span className="font-mono-num text-[11px] font-semibold uppercase tracking-[0.2em] text-[var(--accent)]">
+            03 / Vinyl Sleeve Shelf
           </span>
-          <h2 id="albums-heading" className="font-display text-2xl font-bold tracking-tight">
-            Top Albums
+          <h2 id="albums-heading" className="font-editorial text-4xl sm:text-5xl tracking-tight text-white">
+            Pressed <span className="italic text-[var(--text-secondary)]">Albums</span>
           </h2>
         </div>
 
@@ -32,7 +32,7 @@ export function TopAlbumsSection({ albums }: TopAlbumsSectionProps) {
           <button
             type="button"
             onClick={() => setExpanded((v) => !v)}
-            className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/5 px-3.5 py-1.5 text-xs font-medium text-[var(--text-secondary)] hover:border-white/30 hover:text-white cursor-pointer"
+            className="inline-flex items-center gap-1.5 border border-white/20 bg-black/50 px-4 py-2 font-mono-num text-xs font-medium text-white hover:border-[var(--accent)] hover:text-[var(--accent)] transition cursor-pointer"
           >
             {expanded ? (
               <>
@@ -40,7 +40,7 @@ export function TopAlbumsSection({ albums }: TopAlbumsSectionProps) {
               </>
             ) : (
               <>
-                View All ({albums.length}) <ChevronDown className="h-3.5 w-3.5" />
+                Show All {albums.length} <ChevronDown className="h-3.5 w-3.5" />
               </>
             )}
           </button>
@@ -55,7 +55,7 @@ export function TopAlbumsSection({ albums }: TopAlbumsSectionProps) {
       ) : (
         <div
           data-stagger-group="albums"
-          className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4"
+          className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4"
         >
           {visible.map((item) => {
             const listen = formatListeningTime(item.playedMs);
@@ -64,42 +64,47 @@ export function TopAlbumsSection({ albums }: TopAlbumsSectionProps) {
                 key={`${item.position}-${item.album.id}`}
                 href={`/albums/${item.album.id}`}
                 data-stagger-item
-                data-sway-hover
-                className="glass-panel glass-panel-hover group flex flex-col gap-3 rounded-2xl p-4"
+                className="press-panel press-panel-hover group flex flex-col gap-4 p-4"
               >
-                <div className="relative flex items-center justify-center overflow-hidden rounded-xl bg-black/40 p-2">
-                  <Artwork
-                    src={item.album.image}
-                    alt={item.album.name}
-                    size={180}
-                    rounded="lg"
-                    className="w-full h-44 transition-transform duration-500 group-hover:scale-[1.03]"
+                {/* Vinyl Jacket + Peeking Vinyl Record on Hover */}
+                <div className="relative pr-6">
+                  <div
+                    aria-hidden="true"
+                    className="vinyl-disc-peek absolute right-2 top-2 bottom-2 aspect-square rounded-full border border-white/15 bg-[radial-gradient(circle_at_center,#c8ff00_0%,#c8ff00_14%,#141418_15%,#1c1c22_42%,#0c0c0f_43%,#16161b_72%,#0a0a0d_100%)] shadow-xl"
                   />
-                  <span className="font-mono-num absolute left-3 top-3 rounded-full border border-white/20 bg-black/75 px-2.5 py-0.5 text-[11px] font-bold text-white backdrop-blur">
-                    #{item.position}
-                  </span>
-                  <div className="absolute right-3 top-3">
-                    <IndicatorBadge indicator={item.indicator} />
+                  <div className="relative z-10 overflow-hidden bg-black">
+                    <Artwork
+                      src={item.album.image}
+                      alt={item.album.name}
+                      size={220}
+                      rounded="md"
+                      className="w-full h-48 border-white/15"
+                    />
+                    <span className="font-mono-num absolute left-2 top-2 bg-[var(--bg-paper)] px-2 py-0.5 text-[11px] font-bold text-[var(--ink-paper)]">
+                      #{String(item.position).padStart(2, "0")}
+                    </span>
                   </div>
                 </div>
 
-                <div className="min-w-0 flex-1">
-                  <h3 className="truncate text-base font-bold text-white group-hover:text-[var(--accent)] transition">
-                    {item.album.name}
-                  </h3>
-                  <p className="mt-0.5 truncate text-xs text-[var(--text-secondary)]">
-                    {item.album.artists?.map((a) => a.name).join(", ") || "Various Artists"}
-                  </p>
+                <div className="flex items-start justify-between gap-2">
+                  <div className="min-w-0 flex-1">
+                    <h3 className="truncate text-base font-bold text-white group-hover:text-[var(--accent)] transition">
+                      {item.album.name}
+                    </h3>
+                    <p className="mt-0.5 truncate text-xs text-[var(--text-secondary)]">
+                      {item.album.artists?.map((a) => a.name).join(", ") || "Various Artists"}
+                    </p>
+                  </div>
+                  <IndicatorBadge indicator={item.indicator} />
                 </div>
 
-                <div className="flex items-center justify-between border-t border-white/10 pt-2.5 text-[11px] text-[var(--text-muted)]">
-                  <span className="inline-flex items-center gap-1 font-mono-num text-[var(--text-secondary)]">
-                    <Disc3 className="h-3.5 w-3.5 text-[var(--accent)]" aria-hidden="true" />
-                    {item.streams != null ? `${item.streams} streams` : `${item.album.totalTracks ?? "—"} tracks`}
+                <div className="flex items-center justify-between border-t border-white/10 pt-2.5 font-mono-num text-[11px] text-[var(--text-muted)]">
+                  <span className="text-[var(--text-secondary)]">
+                    {item.streams != null
+                      ? `${item.streams} streams`
+                      : `${item.album.totalTracks ?? "—"} tracks`}
                   </span>
-                  {item.playedMs != null && (
-                    <span className="font-mono-num">{listen.primary}</span>
-                  )}
+                  {item.playedMs != null && <span>{listen.primary}</span>}
                 </div>
               </Link>
             );

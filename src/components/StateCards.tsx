@@ -58,7 +58,7 @@ export function SectionEmptyCard({
   return (
     <div
       role="status"
-      className="glass-panel flex flex-col items-center justify-center gap-2 rounded-2xl p-8 text-center"
+      className="press-panel flex flex-col items-center justify-center gap-2 p-8 text-center"
     >
       <AlertCircle className="h-7 w-7 text-[var(--text-muted)]" aria-hidden="true" />
       <h3 className="text-sm font-semibold text-white">{title}</h3>
@@ -73,17 +73,17 @@ export function DashboardSkeleton() {
   return (
     <div className="space-y-8" aria-busy="true" aria-label="Loading listening telemetry">
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
-        <div className="glass-panel h-56 animate-pulse rounded-3xl lg:col-span-7" />
-        <div className="glass-panel h-56 animate-pulse rounded-3xl lg:col-span-5" />
+        <div className="press-panel h-72 animate-pulse lg:col-span-7" />
+        <div className="press-panel h-72 animate-pulse lg:col-span-5" />
       </div>
       <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
         {Array.from({ length: 4 }).map((_, i) => (
-          <div key={i} className="glass-panel h-24 animate-pulse rounded-2xl" />
+          <div key={i} className="press-panel h-24 animate-pulse" />
         ))}
       </div>
       <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
         {Array.from({ length: 4 }).map((_, i) => (
-          <div key={i} className="glass-panel h-72 animate-pulse rounded-3xl" />
+          <div key={i} className="press-panel h-72 animate-pulse" />
         ))}
       </div>
     </div>

@@ -1,6 +1,6 @@
 import type { StatsRange } from "@/types/statsfm";
 
-export type AccentTheme = "emerald" | "amber" | "cyan";
+export type AccentTheme = "lime" | "emerald" | "vermilion";
 
 export interface AppSettings {
   userId: string;
@@ -19,7 +19,7 @@ export const STORAGE_KEYS = {
 export const DEFAULT_SETTINGS: AppSettings = {
   userId: "",
   defaultRange: "weeks",
-  accentTheme: "emerald",
+  accentTheme: "lime",
   enable3D: true,
   enableMotion: true,
   showExplicitBadges: true,
@@ -28,6 +28,13 @@ export const DEFAULT_SETTINGS: AppSettings = {
 let cachedRawKey: string | null = null;
 let cachedSnapshot: AppSettings = DEFAULT_SETTINGS;
 const listeners = new Set<() => void>();
+
+function normalizeAccent(value: unknown): AccentTheme {
+  if (value === "lime" || value === "emerald" || value === "vermilion") {
+    return value;
+  }
+  return DEFAULT_SETTINGS.accentTheme;
+}
 
 function notifyListeners() {
   listeners.forEach((listener) => listener());
@@ -71,6 +78,7 @@ export function loadSettings(): AppSettings {
     cachedSnapshot = {
       ...DEFAULT_SETTINGS,
       ...parsed,
+      accentTheme: normalizeAccent(parsed.accentTheme),
       userId: (parsed.userId ?? rawUserId).trim(),
     };
     return cachedSnapshot;
@@ -82,7 +90,11 @@ export function loadSettings(): AppSettings {
 export function saveSettings(next: AppSettings): void {
   if (typeof window === "undefined") return;
   try {
-    const cleaned = { ...next, userId: next.userId.trim() };
+    const cleaned = {
+      ...next,
+      accentTheme: normalizeAccent(next.accentTheme),
+      userId: next.userId.trim(),
+    };
     window.localStorage.setItem(STORAGE_KEYS.USER_ID, cleaned.userId);
     window.localStorage.setItem(STORAGE_KEYS.SETTINGS, JSON.stringify(cleaned));
     cachedRawKey = null;
@@ -106,7 +118,6 @@ export function clearStoredSettings(): void {
 
 export function parseStatsFmUserInput(raw: string): string {
   const trimmed = raw.trim();
-  // Support pasting full stats.fm profile URLs like https://stats.fm/user/<id>
   const urlMatch = trimmed.match(/stats\.fm\/(?:user\/)?([a-zA-Z0-9._-]+)/i);
   if (urlMatch?.[1]) return urlMatch[1];
   return trimmed.replace(/^@/, "");

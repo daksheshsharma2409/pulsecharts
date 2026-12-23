@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { ArrowRight, Disc3, Loader2, Sparkles } from "lucide-react";
+import { ArrowRight, Disc3, Loader2 } from "lucide-react";
 import { fetchUserProfile } from "@/lib/statsfm";
 import { parseStatsFmUserInput } from "@/lib/storage";
 
@@ -59,36 +59,37 @@ export function OnboardingModal({ isOpen, onComplete }: OnboardingModalProps) {
       role="dialog"
       aria-modal="true"
       aria-labelledby="onboarding-title"
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-xl"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/85 p-4 backdrop-blur-md"
     >
-      <div className="glass-panel relative w-full max-w-lg overflow-hidden rounded-3xl p-6 sm:p-8 shadow-2xl">
-        <div className="pointer-events-none absolute -right-12 -top-12 h-44 w-44 rounded-full bg-[var(--accent-soft)] blur-3xl" />
-
-        <div className="relative z-10 flex flex-col gap-5">
-          <div className="flex items-center gap-3">
-            <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[var(--accent-soft)] text-[var(--accent)] border border-[var(--accent)]/30">
+      <div className="relative w-full max-w-lg border border-white/20 bg-[#111115] p-6 sm:p-8 shadow-2xl">
+        <div className="flex flex-col gap-5">
+          <div className="flex items-center gap-3.5 border-b border-white/10 pb-4">
+            <div className="flex h-11 w-11 items-center justify-center rounded-full bg-[var(--accent)] text-black">
               <Disc3 className="h-6 w-6 vinyl-spin" aria-hidden="true" />
             </div>
             <div>
-              <span className="inline-flex items-center gap-1 text-[11px] font-semibold uppercase tracking-[0.2em] text-[var(--accent)]">
-                <Sparkles className="h-3 w-3" aria-hidden="true" /> Welcome to Nocturne Charts
+              <span className="font-mono-num text-[10px] font-semibold uppercase tracking-[0.22em] text-[var(--accent)]">
+                First-Run Calibration
               </span>
-              <h2 id="onboarding-title" className="font-display text-2xl font-bold tracking-tight">
-                Connect your stats.fm ID
+              <h2 id="onboarding-title" className="font-editorial text-3xl tracking-tight text-white">
+                Connect your <span className="italic text-[var(--accent)]">stats.fm</span> ID
               </h2>
             </div>
           </div>
 
           <p className="text-sm leading-relaxed text-[var(--text-secondary)]">
-            Enter your public <strong className="text-white">stats.fm</strong> user ID (or paste your{" "}
-            <code className="rounded bg-white/10 px-1.5 py-0.5 text-xs text-white">
+            Enter your public <strong className="text-white">stats.fm</strong> user ID or paste your{" "}
+            <code className="border border-white/15 bg-black px-1.5 py-0.5 font-mono-num text-xs text-white">
               stats.fm/user/...
             </code>{" "}
-            link). It is stored locally in your browser&apos;s <code className="text-xs">localStorage</code> and can be changed anytime in Settings.
+            link. Saved locally in your browser&apos;s <code>localStorage</code> and editable anytime in Settings.
           </p>
 
           <form onSubmit={handleSubmit} className="flex flex-col gap-3">
-            <label htmlFor="statsfm-userid-input" className="text-xs font-medium text-[var(--text-secondary)]">
+            <label
+              htmlFor="statsfm-userid-input"
+              className="font-mono-num text-[11px] font-medium uppercase tracking-wider text-[var(--text-secondary)]"
+            >
               stats.fm User ID or Profile URL
             </label>
             <input
@@ -102,11 +103,14 @@ export function OnboardingModal({ isOpen, onComplete }: OnboardingModalProps) {
               }}
               placeholder="e.g. your_username or Spotify user ID"
               autoComplete="off"
-              className="w-full rounded-xl border border-white/15 bg-black/50 px-4 py-3 text-sm text-white placeholder:text-[var(--text-muted)] focus:border-[var(--accent)] focus:outline-none"
+              className="w-full border border-white/20 bg-black/70 px-4 py-3 font-mono-num text-sm text-white placeholder:text-[var(--text-muted)] focus:border-[var(--accent)] focus:outline-none"
             />
 
             {error && (
-              <p role="alert" className="rounded-xl border border-rose-500/30 bg-rose-500/10 px-3 py-2 text-xs text-rose-200">
+              <p
+                role="alert"
+                className="border border-rose-500/40 bg-rose-500/10 px-3 py-2 text-xs text-rose-200"
+              >
                 {error}
               </p>
             )}
@@ -114,7 +118,7 @@ export function OnboardingModal({ isOpen, onComplete }: OnboardingModalProps) {
             <button
               type="submit"
               disabled={checking}
-              className="mt-1 inline-flex items-center justify-center gap-2 rounded-xl bg-[var(--accent)] px-5 py-3 text-sm font-bold text-black transition hover:brightness-110 disabled:opacity-60 cursor-pointer"
+              className="mt-1 inline-flex items-center justify-center gap-2 bg-[var(--accent)] px-5 py-3 font-mono-num text-xs font-bold uppercase tracking-wider text-black transition hover:brightness-110 disabled:opacity-60 cursor-pointer"
             >
               {checking ? (
                 <>
@@ -123,15 +127,15 @@ export function OnboardingModal({ isOpen, onComplete }: OnboardingModalProps) {
                 </>
               ) : (
                 <>
-                  Enter Listening Studio
+                  Enter Listening Archive
                   <ArrowRight className="h-4 w-4" aria-hidden="true" />
                 </>
               )}
             </button>
           </form>
 
-          <p className="text-[11px] text-[var(--text-muted)]">
-            Tip: In the stats.fm app, open your Profile → Share → Copy link, and paste it right here.
+          <p className="font-mono-num text-[11px] text-[var(--text-muted)]">
+            Tip: stats.fm app → Profile → Share → Copy link, then paste it above.
           </p>
         </div>
       </div>

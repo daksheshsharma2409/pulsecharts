@@ -124,18 +124,17 @@ export function DashboardClient() {
   return (
     <div className="relative min-h-screen flex flex-col">
       <AmbientCanvas enabled={settings.enable3D} accent={settings.accentTheme} />
-      <div className="grain-overlay pointer-events-none fixed inset-0 -z-10 opacity-40" />
 
-      {/* Top Sticky Studio Bar */}
-      <header className="sticky top-0 z-30 border-b border-white/10 bg-[#07090d]/80 backdrop-blur-xl">
+      {/* Crisp Editorial Sticky Header */}
+      <header className="sticky top-0 z-30 border-b border-white/15 bg-[#0b0b0d]/90 backdrop-blur-md">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
-          <div className="flex items-center gap-6">
+          <div className="flex items-center gap-7">
             <a href="#" className="flex items-center gap-2.5 group">
-              <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[var(--accent-soft)] text-[var(--accent)] border border-[var(--accent)]/30">
-                <Disc3 className="h-5 w-5 vinyl-spin" aria-hidden="true" />
+              <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[var(--accent)] text-black">
+                <Disc3 className="h-4 w-4 vinyl-spin" aria-hidden="true" />
               </span>
-              <span className="font-display text-base font-extrabold tracking-tight text-white">
-                Nocturne<span className="text-[var(--accent)]">.</span>Charts
+              <span className="font-editorial text-2xl tracking-tight text-white">
+                Nocturne <span className="italic text-[var(--accent)]">Press</span>
               </span>
             </a>
 
@@ -144,7 +143,7 @@ export function DashboardClient() {
                 <a
                   key={link.href}
                   href={link.href}
-                  className="text-xs font-medium text-[var(--text-secondary)] hover:text-white transition"
+                  className="font-mono-num text-[11px] uppercase tracking-widest text-[var(--text-secondary)] hover:text-[var(--accent)] transition"
                 >
                   {link.label}
                 </a>
@@ -164,7 +163,7 @@ export function DashboardClient() {
                 disabled={loading}
                 aria-label="Refresh charts"
                 title="Refresh telemetry"
-                className="flex h-9 w-9 items-center justify-center rounded-full border border-white/15 bg-white/5 text-[var(--text-secondary)] hover:text-white hover:border-white/30 disabled:opacity-50 cursor-pointer"
+                className="flex h-9 w-9 items-center justify-center rounded-full border border-white/15 bg-black/50 text-[var(--text-secondary)] hover:text-white hover:border-[var(--accent)] disabled:opacity-50 cursor-pointer"
               >
                 <RefreshCw className={`h-4 w-4 ${loading ? "animate-spin" : ""}`} />
               </button>
@@ -174,7 +173,7 @@ export function DashboardClient() {
               type="button"
               onClick={() => setSettingsOpen(true)}
               aria-label="Open studio settings"
-              className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-3.5 py-2 text-xs font-semibold text-white hover:border-white/30 hover:bg-white/10 transition cursor-pointer"
+              className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-black/50 px-3.5 py-2 font-mono-num text-[11px] font-semibold uppercase tracking-wider text-white hover:border-[var(--accent)] hover:text-[var(--accent)] transition cursor-pointer"
             >
               <Settings2 className="h-3.5 w-3.5 text-[var(--accent)]" aria-hidden="true" />
               <span className="hidden sm:inline">Settings</span>
@@ -184,13 +183,13 @@ export function DashboardClient() {
       </header>
 
       {/* Main Content */}
-      <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-6 sm:px-6 sm:py-10 space-y-10 pb-24">
+      <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-6 sm:px-6 sm:py-10 space-y-12 pb-28">
         {/* Range Bar (mobile) / Window Context (desktop) + Active User Pill */}
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div className="sm:hidden">
             <RangeSelector value={range} onChange={setSelectedRange} />
           </div>
-          <p className="hidden sm:flex items-center gap-2 text-xs text-[var(--text-muted)]">
+          <p className="hidden sm:flex items-center gap-2 font-mono-num text-[11px] text-[var(--text-muted)]">
             <Info className="h-3.5 w-3.5 shrink-0 text-[var(--accent)]" aria-hidden="true" />
             <span>
               <strong className="text-[var(--text-secondary)]">{activeRangeMeta.windowLabel}:</strong>{" "}
@@ -202,10 +201,10 @@ export function DashboardClient() {
             <button
               type="button"
               onClick={() => setSettingsOpen(true)}
-              className="inline-flex w-fit items-center gap-2 rounded-full border border-white/10 bg-white/5 px-3.5 py-1.5 text-xs text-[var(--text-secondary)] hover:border-white/25 hover:text-white transition cursor-pointer"
+              className="inline-flex w-fit items-center gap-2 border border-white/15 bg-black/60 px-3 py-1 font-mono-num text-[11px] text-[var(--text-secondary)] hover:border-[var(--accent)] hover:text-white transition cursor-pointer"
             >
               <User className="h-3.5 w-3.5 text-[var(--accent)]" aria-hidden="true" />
-              <span className="font-mono-num truncate max-w-[180px]">
+              <span className="truncate max-w-[200px]">
                 {bundle?.user?.displayName || settings.userId}
               </span>
             </button>
@@ -216,7 +215,7 @@ export function DashboardClient() {
         {error && (
           <div
             role="alert"
-            className="glass-panel flex flex-col sm:flex-row sm:items-center justify-between gap-4 rounded-2xl border-rose-500/30 bg-rose-500/10 p-5"
+            className="press-panel flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-rose-500/40 bg-rose-500/10 p-5"
           >
             <div className="flex items-start gap-3">
               <AlertTriangle className="h-5 w-5 shrink-0 text-rose-300 mt-0.5" aria-hidden="true" />
@@ -228,7 +227,7 @@ export function DashboardClient() {
             <button
               type="button"
               onClick={() => setSettingsOpen(true)}
-              className="shrink-0 rounded-full bg-white/15 px-4 py-2 text-xs font-semibold text-white hover:bg-white/25 cursor-pointer"
+              className="shrink-0 border border-white/25 bg-black/60 px-4 py-2 font-mono-num text-xs font-semibold text-white hover:border-[var(--accent)] cursor-pointer"
             >
               Check User ID
             </button>
@@ -236,7 +235,7 @@ export function DashboardClient() {
         )}
 
         {bundle?.warnings && bundle.warnings.length > 0 && (
-          <div className="rounded-2xl border border-amber-400/25 bg-amber-400/10 px-4 py-3 text-xs text-amber-200">
+          <div className="border border-amber-400/30 bg-amber-400/10 px-4 py-3 font-mono-num text-xs text-amber-200">
             {bundle.warnings.join(" • ")}
           </div>
         )}
@@ -250,7 +249,7 @@ export function DashboardClient() {
             message="Connect your stats.fm user ID to load your personal Spotify charts."
           />
         ) : bundle ? (
-          <div ref={contentRef} className="space-y-12">
+          <div ref={contentRef} className="space-y-16">
             {!bundle.user &&
             !bundle.stats &&
             bundle.artists.length === 0 &&
@@ -269,6 +268,9 @@ export function DashboardClient() {
                   topArtist={bundle.artists[0] ?? null}
                   topTrack={bundle.tracks[0] ?? null}
                   range={range}
+                  enable3D={settings.enable3D}
+                  accent={settings.accentTheme}
+                  isPreviewPlaying={Boolean(previewTrack)}
                   onPlayPreview={setPreviewTrack}
                 />
 
@@ -277,6 +279,7 @@ export function DashboardClient() {
                 <TopTracksSection
                   tracks={bundle.tracks}
                   showExplicit={settings.showExplicitBadges}
+                  activeTrackId={previewTrack?.id ?? null}
                   onPlayPreview={setPreviewTrack}
                 />
 

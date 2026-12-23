@@ -14,11 +14,11 @@ export function RangeSelector({ value, onChange, compact = false }: RangeSelecto
     RANGE_OPTIONS.find((opt) => opt.value === value) ?? RANGE_OPTIONS[1];
 
   return (
-    <div className="flex flex-col gap-1.5">
+    <div className="flex flex-col gap-2">
       <div
         role="tablist"
         aria-label="Listening time range"
-        className="inline-flex items-center rounded-full border border-white/10 bg-black/50 p-1 backdrop-blur-md"
+        className="inline-flex items-center border border-white/15 bg-[#0b0b0d]/90 p-0.5 rounded-full"
       >
         {RANGE_OPTIONS.map((option) => {
           const active = option.value === value;
@@ -30,9 +30,9 @@ export function RangeSelector({ value, onChange, compact = false }: RangeSelecto
               aria-selected={active}
               title={`${option.windowLabel} — ${option.notes}`}
               onClick={() => onChange(option.value)}
-              className={`relative rounded-full px-3 py-1.5 text-xs font-semibold tracking-wide transition-all cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] ${
+              className={`rounded-full px-3.5 py-1.5 font-mono-num text-[11px] font-semibold uppercase tracking-wider transition-all cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] ${
                 active
-                  ? "bg-[var(--accent)] text-black shadow-[0_0_20px_var(--accent-glow)]"
+                  ? "bg-[var(--accent)] text-black shadow-[0_0_16px_var(--accent-glow)]"
                   : "text-[var(--text-secondary)] hover:text-white"
               }`}
             >

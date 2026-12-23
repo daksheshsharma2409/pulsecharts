@@ -1,7 +1,6 @@
 "use client";
 
 import Link from "next/link";
-import { Radio } from "lucide-react";
 import { Artwork } from "@/components/Artwork";
 import { IndicatorBadge, SectionEmptyCard } from "@/components/StateCards";
 import type { TopGenreItem } from "@/types/statsfm";
@@ -18,13 +17,13 @@ export function TopGenresSection({ genres }: TopGenresSectionProps) {
   );
 
   return (
-    <section id="genres" aria-labelledby="genres-heading" className="space-y-4">
-      <div>
-        <span className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[var(--accent)]">
-          Sonic Spectrum
+    <section id="genres" aria-labelledby="genres-heading" className="space-y-6">
+      <div className="border-b border-white/15 pb-4">
+        <span className="font-mono-num text-[11px] font-semibold uppercase tracking-[0.2em] text-[var(--accent)]">
+          04 / Frequency Spectrum
         </span>
-        <h2 id="genres-heading" className="font-display text-2xl font-bold tracking-tight">
-          Top Genres
+        <h2 id="genres-heading" className="font-editorial text-4xl sm:text-5xl tracking-tight text-white">
+          Genre <span className="italic text-[var(--text-secondary)]">Signatures</span>
         </h2>
       </div>
 
@@ -40,21 +39,20 @@ export function TopGenresSection({ genres }: TopGenresSectionProps) {
         >
           {topGenres.map((item) => {
             const count = item.artistCount ?? item.previewArtists?.length ?? 0;
-            const widthPct = Math.max(14, Math.round((count / maxArtistCount) * 100));
+            const widthPct = Math.max(12, Math.round((count / maxArtistCount) * 100));
 
             return (
               <div
                 key={`${item.position}-${item.genre.tag}`}
                 data-stagger-item
-                className="glass-panel flex flex-col gap-3 rounded-2xl p-4"
+                className="press-panel flex flex-col gap-3 p-4"
               >
                 <div className="flex items-center justify-between gap-3">
-                  <div className="flex items-center gap-2.5 min-w-0">
-                    <span className="font-mono-num text-xs font-bold text-[var(--text-muted)]">
-                      #{item.position}
+                  <div className="flex items-center gap-3 min-w-0">
+                    <span className="font-mono-num text-xs font-bold text-[var(--accent)]">
+                      {String(item.position).padStart(2, "0")}
                     </span>
-                    <Radio className="h-3.5 w-3.5 shrink-0 text-[var(--accent)]" aria-hidden="true" />
-                    <span className="truncate text-sm font-bold capitalize text-white">
+                    <span className="truncate text-base font-bold capitalize text-white">
                       {item.genre.tag}
                     </span>
                   </div>
@@ -66,15 +64,15 @@ export function TopGenresSection({ genres }: TopGenresSectionProps) {
                   </div>
                 </div>
 
-                <div className="h-1.5 w-full overflow-hidden rounded-full bg-white/10">
+                <div className="h-2 w-full overflow-hidden bg-white/10">
                   <div
-                    className="h-full rounded-full bg-gradient-to-r from-[var(--accent)] to-[var(--gold)] transition-all duration-700"
+                    className="h-full bg-[var(--accent)] transition-all duration-700"
                     style={{ width: `${widthPct}%` }}
                   />
                 </div>
 
                 {item.previewArtists && item.previewArtists.length > 0 && (
-                  <div className="flex items-center gap-2 pt-1">
+                  <div className="flex items-center gap-2.5 pt-1">
                     <div className="flex -space-x-2">
                       {item.previewArtists.slice(0, 4).map((pa) => (
                         <Link
@@ -88,7 +86,7 @@ export function TopGenresSection({ genres }: TopGenresSectionProps) {
                             alt={pa.artist.name}
                             size={28}
                             rounded="full"
-                            className="ring-2 ring-[#07090d]"
+                            className="ring-2 ring-[#0b0b0d]"
                           />
                         </Link>
                       ))}

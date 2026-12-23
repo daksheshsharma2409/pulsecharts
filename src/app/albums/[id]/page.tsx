@@ -87,23 +87,21 @@ export default async function AlbumDetailPage({
         )}
       </div>
 
-      <section className="glass-panel relative overflow-hidden rounded-3xl p-6 sm:p-10">
-        <div className="pointer-events-none absolute -right-20 -top-20 h-64 w-64 rounded-full bg-[var(--accent-soft)] blur-3xl" />
-
+      <section className="press-panel relative overflow-hidden p-6 sm:p-10">
         <div className="relative z-10 flex flex-col gap-6 sm:flex-row sm:items-center">
           <Artwork
             src={album.image}
             alt={album.name}
             size={180}
-            rounded="xl"
+            rounded="md"
             className="shadow-2xl"
           />
 
           <div className="space-y-3 min-w-0 flex-1">
-            <span className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[var(--accent)]">
+            <span className="font-mono-num text-[11px] font-semibold uppercase tracking-[0.2em] text-[var(--accent)]">
               {album.type ?? "Album"} Dossier
             </span>
-            <h1 className="font-display text-3xl sm:text-4xl font-extrabold tracking-tight text-white">
+            <h1 className="font-editorial text-4xl sm:text-5xl tracking-tight text-white">
               {album.name}
             </h1>
 
@@ -144,16 +142,16 @@ export default async function AlbumDetailPage({
       </section>
 
       <section aria-labelledby="album-tracks-heading" className="space-y-4">
-        <h2 id="album-tracks-heading" className="font-display text-2xl font-bold">
+        <h2 id="album-tracks-heading" className="font-editorial text-3xl text-white">
           Tracklist
         </h2>
 
         {tracks.length === 0 ? (
-          <p className="glass-panel rounded-2xl p-6 text-sm text-[var(--text-secondary)]">
+          <p className="press-panel p-6 text-sm text-[var(--text-secondary)]">
             No tracks returned for this album.
           </p>
         ) : (
-          <div className="glass-panel divide-y divide-white/10 overflow-hidden rounded-3xl">
+          <div className="press-panel divide-y divide-white/10 overflow-hidden">
             {tracks.map((track, idx) => (
               <Link
                 key={`${track.id}-${idx}`}
