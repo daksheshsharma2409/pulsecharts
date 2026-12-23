@@ -16,9 +16,11 @@ import { TopTracksSection } from "@/components/TopTracksSection";
 import { runDashboardChoreography } from "@/lib/motion";
 import { fetchDashboardBundle } from "@/lib/statsfm";
 import {
-  DEFAULT_SETTINGS,
+  clearStoredSettings,
+  getServerSettingsSnapshot,
   loadSettings,
   saveSettings,
+  subscribeSettings,
   type AppSettings,
 } from "@/lib/storage";
 import { RANGE_OPTIONS, type DashboardBundle, type StatsRange } from "@/types/statsfm";
@@ -39,12 +41,13 @@ export function DashboardClient() {
     () => false,
   );
 
-  const [settings, setSettings] = useState<AppSettings>(() =>
-    typeof window !== "undefined" ? loadSettings() : DEFAULT_SETTINGS,
+  const settings = useSyncExternalStore(
+    subscribeSettings,
+    loadSettings,
+    getServerSettingsSnapshot,
   );
-  const [range, setRange] = useState<StatsRange>(() =>
-    typeof window !== "undefined" ? loadSettings().defaultRange : "weeks",
-  );
+  const [selectedRange, setSelectedRange] = useState<StatsRange | null>(null);
+  const range = selectedRange ?? settings.defaultRange;
   const [refreshTick, setRefreshTick] = useState(0);
   const [result, setResult] = useState<{
     key: string;
@@ -94,16 +97,13 @@ export function DashboardClient() {
   }, [bundle, loading, settings.enableMotion]);
 
   function handleOnboardingComplete(userId: string) {
-    const updated: AppSettings = { ...settings, userId };
-    setSettings(updated);
-    saveSettings(updated);
+    saveSettings({ ...settings, userId });
   }
 
   function handleSaveSettings(next: AppSettings) {
-    setSettings(next);
     saveSettings(next);
     if (next.defaultRange !== settings.defaultRange) {
-      setRange(next.defaultRange);
+      setSelectedRange(next.defaultRange);
     }
     if (!next.userId) {
       setResult({ key: "", bundle: null, error: null });
@@ -111,8 +111,8 @@ export function DashboardClient() {
   }
 
   function handleReset() {
-    setSettings(DEFAULT_SETTINGS);
-    setRange("weeks");
+    clearStoredSettings();
+    setSelectedRange(null);
     setResult({ key: "", bundle: null, error: null });
     setPreviewTrack(null);
   }
@@ -154,7 +154,7 @@ export function DashboardClient() {
 
           <div className="flex items-center gap-2 sm:gap-3">
             <div className="hidden sm:block">
-              <RangeSelector value={range} onChange={setRange} compact />
+              <RangeSelector value={range} onChange={setSelectedRange} compact />
             </div>
 
             {settings.userId && (
@@ -188,7 +188,7 @@ export function DashboardClient() {
         {/* Range Bar (mobile) / Window Context (desktop) + Active User Pill */}
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div className="sm:hidden">
-            <RangeSelector value={range} onChange={setRange} />
+            <RangeSelector value={range} onChange={setSelectedRange} />
           </div>
           <p className="hidden sm:flex items-center gap-2 text-xs text-[var(--text-muted)]">
             <Info className="h-3.5 w-3.5 shrink-0 text-[var(--accent)]" aria-hidden="true" />
