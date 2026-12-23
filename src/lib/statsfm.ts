@@ -170,6 +170,19 @@ export async function fetchDashboardBundle(
   };
 }
 
+function dedupeById<T extends { id: number }>(items: T[] | null | undefined): T[] {
+  if (!Array.isArray(items)) return [];
+  const seen = new Set<number>();
+  const out: T[] = [];
+  for (const item of items) {
+    if (item && !seen.has(item.id)) {
+      seen.add(item.id);
+      out.push(item);
+    }
+  }
+  return out;
+}
+
 export async function fetchArtistById(id: string): Promise<StatsFmArtist | null> {
   if (!/^\d+$/.test(id)) return null;
   const data = await fetchJson<{ item?: StatsFmArtist | null }>(
@@ -187,7 +200,7 @@ export async function fetchArtistTracks(id: string): Promise<StatsFmTrack[]> {
     undefined,
     3600,
   );
-  return Array.isArray(data?.items) ? data.items : [];
+  return dedupeById(data?.items);
 }
 
 export async function fetchArtistAlbums(id: string): Promise<StatsFmAlbum[]> {
@@ -197,7 +210,7 @@ export async function fetchArtistAlbums(id: string): Promise<StatsFmAlbum[]> {
     undefined,
     3600,
   );
-  return Array.isArray(data?.items) ? data.items : [];
+  return dedupeById(data?.items);
 }
 
 export async function fetchTrackById(id: string): Promise<StatsFmTrack | null> {
@@ -227,5 +240,5 @@ export async function fetchAlbumTracks(id: string): Promise<StatsFmTrack[]> {
     undefined,
     3600,
   );
-  return Array.isArray(data?.items) ? data.items : [];
+  return dedupeById(data?.items);
 }

@@ -154,7 +154,7 @@ export default async function ArtistDetailPage({
           <div className="glass-panel divide-y divide-white/10 overflow-hidden rounded-3xl">
             {tracks.slice(0, 15).map((track, idx) => (
               <Link
-                key={track.id}
+                key={`${track.id}-${idx}`}
                 href={`/tracks/${track.id}`}
                 className="flex items-center gap-4 px-5 py-3.5 transition hover:bg-white/5"
               >
@@ -199,9 +199,9 @@ export default async function ArtistDetailPage({
           </p>
         ) : (
           <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
-            {albums.slice(0, 15).map((album) => (
+            {albums.slice(0, 15).map((album, idx) => (
               <Link
-                key={album.id}
+                key={`${album.id}-${idx}`}
                 href={`/albums/${album.id}`}
                 className="glass-panel glass-panel-hover flex flex-col gap-2.5 rounded-2xl p-3"
               >

@@ -156,7 +156,7 @@ export default async function AlbumDetailPage({
           <div className="glass-panel divide-y divide-white/10 overflow-hidden rounded-3xl">
             {tracks.map((track, idx) => (
               <Link
-                key={track.id}
+                key={`${track.id}-${idx}`}
                 href={`/tracks/${track.id}`}
                 className="flex items-center gap-4 px-5 py-3.5 transition hover:bg-white/5"
               >
