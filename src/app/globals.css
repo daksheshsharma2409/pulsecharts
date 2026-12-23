@@ -1,0 +1,119 @@
+@import "tailwindcss";
+
+:root {
+  --bg-canvas: #07090d;
+  --bg-surface: rgba(15, 19, 27, 0.78);
+  --bg-elevated: rgba(23, 29, 41, 0.88);
+  --border-subtle: rgba(255, 255, 255, 0.08);
+  --border-strong: rgba(255, 255, 255, 0.18);
+  --text-primary: #f5f7fa;
+  --text-secondary: #9aa4b5;
+  --text-muted: #647084;
+  --accent: #1ed760;
+  --accent-soft: rgba(30, 215, 96, 0.14);
+  --accent-glow: rgba(30, 215, 96, 0.35);
+  --gold: #f4c95d;
+}
+
+[data-accent="amber"] {
+  --accent: #f4b942;
+  --accent-soft: rgba(244, 185, 66, 0.15);
+  --accent-glow: rgba(244, 185, 66, 0.35);
+}
+
+[data-accent="cyan"] {
+  --accent: #38bdf8;
+  --accent-soft: rgba(56, 189, 248, 0.14);
+  --accent-glow: rgba(56, 189, 248, 0.35);
+}
+
+@theme inline {
+  --color-background: var(--bg-canvas);
+  --color-foreground: var(--text-primary);
+  --font-display: var(--font-syne);
+  --font-sans: var(--font-jakarta);
+  --font-mono: var(--font-jetbrains-mono);
+}
+
+html {
+  scroll-behavior: smooth;
+  background-color: var(--bg-canvas);
+  color: var(--text-primary);
+}
+
+body {
+  background-color: var(--bg-canvas);
+  color: var(--text-primary);
+  font-family: var(--font-jakarta), system-ui, sans-serif;
+  overflow-x: hidden;
+}
+
+.font-display {
+  font-family: var(--font-syne), var(--font-jakarta), sans-serif;
+}
+
+.font-mono-num {
+  font-family: var(--font-jetbrains-mono), monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+.glass-panel {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+}
+
+.glass-panel-hover {
+  transition: border-color 0.25s ease, transform 0.25s ease, background-color 0.25s ease;
+}
+
+.glass-panel-hover:hover {
+  border-color: var(--border-strong);
+  background: var(--bg-elevated);
+}
+
+/* Subtle analog film grain overlay */
+.grain-overlay {
+  background-image: radial-gradient(rgba(255, 255, 255, 0.04) 1px, transparent 0);
+  background-size: 24px 24px;
+}
+
+/* Gentle CSS sway fallback when reduced motion is off */
+@keyframes slowSpin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.vinyl-spin {
+  animation: slowSpin 24s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .vinyl-spin {
+    animation: none;
+  }
+}
+
+/* Custom sleek scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: #07090d;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.14);
+  border-radius: 999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.26);
+}
