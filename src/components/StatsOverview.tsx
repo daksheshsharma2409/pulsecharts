@@ -24,7 +24,6 @@ interface StatsOverviewProps {
   topTrack: TopTrackItem | null;
   topAlbum: TopAlbumItem | null;
   range: StatsRange;
-  enable3D: boolean;
   isPreviewPlaying: boolean;
   onPlayPreview: (preview: PreviewTrackInfo) => void;
 }
@@ -36,7 +35,6 @@ export function StatsOverview({
   topTrack,
   topAlbum,
   range,
-  enable3D,
   isPreviewPlaying,
   onPlayPreview,
 }: StatsOverviewProps) {
@@ -58,7 +56,6 @@ export function StatsOverview({
     "Featured Artist";
 
   function handlePointerMove(e: React.PointerEvent<HTMLDivElement>) {
-    if (!enable3D) return;
     const rect = e.currentTarget.getBoundingClientRect();
     const nx = (e.clientX - rect.left) / rect.width - 0.5;
     const ny = (e.clientY - rect.top) / rect.height - 0.5;
@@ -194,14 +191,10 @@ export function StatsOverview({
         data-reveal
         onPointerMove={handlePointerMove}
         onPointerLeave={() => setTilt({ rx: 0, ry: 0 })}
-        style={
-          enable3D
-            ? {
-                transform: `perspective(1000px) rotateX(${tilt.rx}deg) rotateY(${tilt.ry}deg)`,
-                transition: "transform 0.18s ease-out",
-              }
-            : undefined
-        }
+        style={{
+          transform: `perspective(1000px) rotateX(${tilt.rx}deg) rotateY(${tilt.ry}deg)`,
+          transition: "transform 0.18s ease-out",
+        }}
         className="studio-card flex flex-col justify-between overflow-hidden lg:col-span-5"
       >
         {/* Full Photo Frame of Featured Album */}

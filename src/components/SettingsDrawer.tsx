@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Check, RotateCcw, Settings2, X } from "lucide-react";
+import { Check, Clock3, RefreshCw, RotateCcw, Settings2, X } from "lucide-react";
 import {
   clearStoredSettings,
   parseStatsFmUserInput,
@@ -11,13 +11,30 @@ import { RANGE_OPTIONS, type StatsRange } from "@/types/statsfm";
 
 interface SettingsDrawerProps {
   settings: AppSettings;
+  activeRange: StatsRange;
+  lastFetchedAt: number | null;
+  syncing: boolean;
+  onManualSync: () => void;
   onClose: () => void;
   onSave: (next: AppSettings) => void;
   onReset: () => void;
 }
 
+function formatSyncTime(fetchedAt: number | null): string {
+  if (!fetchedAt) return "Not synced yet";
+  const diffMin = Math.floor((Date.now() - fetchedAt) / 60_000);
+  if (diffMin < 1) return "Synced just now";
+  if (diffMin < 60) return `Synced ${diffMin}m ago`;
+  const diffHrs = Math.floor(diffMin / 60);
+  return `Synced ${diffHrs}h ago`;
+}
+
 export function SettingsDrawer({
   settings,
+  activeRange,
+  lastFetchedAt,
+  syncing,
+  onManualSync,
   onClose,
   onSave,
   onReset,
@@ -46,6 +63,9 @@ export function SettingsDrawer({
     onReset();
     onClose();
   }
+
+  const activeRangeLabel =
+    RANGE_OPTIONS.find((r) => r.value === activeRange)?.label ?? activeRange;
 
   return (
     <div className="fixed inset-0 z-50 flex justify-end bg-black/75 backdrop-blur-sm">
@@ -118,60 +138,37 @@ export function SettingsDrawer({
                 ))}
               </select>
             </div>
-
-            <div className="flex flex-col gap-3 border-t border-white/10 pt-5">
-              <span className="text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
-                Display &amp; Motion
-              </span>
-
-              <label className="flex items-center justify-between gap-3 rounded-xl border border-white/10 bg-black/30 px-4 py-3 cursor-pointer">
-                <div>
-                  <div className="text-sm font-semibold text-white">3D Album Cover Tilt</div>
-                  <div className="text-xs text-[var(--text-muted)]">
-                    Interactive 3D perspective tilt on hero cover
-                  </div>
-                </div>
-                <input
-                  type="checkbox"
-                  checked={draft.enable3D}
-                  onChange={(e) => setDraft({ ...draft, enable3D: e.target.checked })}
-                  className="h-4 w-4 accent-[var(--accent)]"
-                />
-              </label>
-
-              <label className="flex items-center justify-between gap-3 rounded-xl border border-white/10 bg-black/30 px-4 py-3 cursor-pointer">
-                <div>
-                  <div className="text-sm font-semibold text-white">Sway &amp; Scroll Animations</div>
-                  <div className="text-xs text-[var(--text-muted)]">
-                    Anime.js count-ups, sway &amp; reveals
-                  </div>
-                </div>
-                <input
-                  type="checkbox"
-                  checked={draft.enableMotion}
-                  onChange={(e) => setDraft({ ...draft, enableMotion: e.target.checked })}
-                  className="h-4 w-4 accent-[var(--accent)]"
-                />
-              </label>
-
-              <label className="flex items-center justify-between gap-3 rounded-xl border border-white/10 bg-black/30 px-4 py-3 cursor-pointer">
-                <div>
-                  <div className="text-sm font-semibold text-white">Explicit Track Badges</div>
-                  <div className="text-xs text-[var(--text-muted)]">
-                    Show &ldquo;E&rdquo; tag on explicit tracks
-                  </div>
-                </div>
-                <input
-                  type="checkbox"
-                  checked={draft.showExplicitBadges}
-                  onChange={(e) =>
-                    setDraft({ ...draft, showExplicitBadges: e.target.checked })
-                  }
-                  className="h-4 w-4 accent-[var(--accent)]"
-                />
-              </label>
-            </div>
           </form>
+
+          {/* Cache & Manual Sync */}
+          <div className="flex flex-col gap-3 border-t border-white/10 pt-5">
+            <span className="text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
+              Data Sync &amp; Cache
+            </span>
+            <div className="rounded-xl border border-white/10 bg-black/35 p-4 space-y-3">
+              <div className="flex items-center justify-between gap-2 text-xs text-[var(--text-secondary)]">
+                <span className="inline-flex items-center gap-1.5">
+                  <Clock3 className="h-3.5 w-3.5 text-[var(--accent)]" aria-hidden="true" />
+                  {activeRangeLabel} cache
+                </span>
+                <span className="font-mono-num text-white">
+                  {formatSyncTime(lastFetchedAt)}
+                </span>
+              </div>
+              <p className="text-xs leading-relaxed text-[var(--text-muted)]">
+                To prevent rate limits, fetched ranges are cached in <code>localStorage</code> for 30 minutes. Use Manual Sync to fetch fresh stats immediately.
+              </p>
+              <button
+                type="button"
+                onClick={onManualSync}
+                disabled={!settings.userId || syncing}
+                className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-[var(--accent)]/40 bg-[var(--accent-soft)] px-4 py-2.5 text-sm font-semibold text-[var(--accent)] hover:bg-[var(--accent)] hover:text-black transition disabled:opacity-50 cursor-pointer"
+              >
+                <RefreshCw className={`h-4 w-4 ${syncing ? "animate-spin" : ""}`} aria-hidden="true" />
+                {syncing ? "Syncing from stats.fm…" : `Manual Sync (${activeRangeLabel})`}
+              </button>
+            </div>
+          </div>
         </div>
 
         <div className="mt-6 flex flex-col gap-3 border-t border-white/10 pt-5">
@@ -189,7 +186,7 @@ export function SettingsDrawer({
             className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-white/15 bg-white/5 px-4 py-3 text-xs font-semibold text-[var(--text-secondary)] hover:border-rose-500/40 hover:bg-rose-500/10 hover:text-rose-200 cursor-pointer"
           >
             <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
-            Reset Stored User &amp; Settings
+            Reset Stored User &amp; Cache
           </button>
         </div>
       </aside>

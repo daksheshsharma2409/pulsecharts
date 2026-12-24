@@ -18,8 +18,10 @@ import {
   clearStoredSettings,
   getServerSettingsSnapshot,
   loadSettings,
+  readCachedDashboard,
   saveSettings,
   subscribeSettings,
+  writeCachedDashboard,
   type AppSettings,
 } from "@/lib/storage";
 import type { DashboardBundle, StatsRange } from "@/types/statsfm";
@@ -51,35 +53,82 @@ export function DashboardClient() {
   const [selectedRange, setSelectedRange] = useState<StatsRange | null>(null);
   const range = selectedRange ?? settings.defaultRange;
   const [activeTab, setActiveTab] = useState<ViewTab>("all");
-  const [refreshTick, setRefreshTick] = useState(0);
+  const [manualSyncTick, setManualSyncTick] = useState(0);
+  const lastManualTickRef = useRef(0);
+
   const [result, setResult] = useState<{
     key: string;
     bundle: DashboardBundle | null;
+    fetchedAt: number | null;
     error: string | null;
-  }>({ key: "", bundle: null, error: null });
+  }>({ key: "", bundle: null, fetchedAt: null, error: null });
 
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [previewTrack, setPreviewTrack] = useState<PreviewTrackInfo | null>(null);
   const contentRef = useRef<HTMLDivElement>(null);
 
-  const activeKey = hydrated && settings.userId ? `${settings.userId}:${range}:${refreshTick}` : "";
+  const activeKey =
+    hydrated && settings.userId ? `${settings.userId}:${range}:${manualSyncTick}` : "";
   const loading = Boolean(activeKey) && result.key !== activeKey;
   const bundle = result.bundle;
+  const fetchedAt = result.fetchedAt;
   const error = result.key === activeKey ? result.error : null;
 
   useEffect(() => {
     if (!activeKey || !settings.userId) return;
     const controller = new AbortController();
 
+    const isManualSync = manualSyncTick !== lastManualTickRef.current;
+    lastManualTickRef.current = manualSyncTick;
+
+    const cached = readCachedDashboard(settings.userId, range);
+
+    // Serve from localStorage without fetching if fetched within the last 30 minutes
+    if (!isManualSync && cached?.isFresh) {
+      Promise.resolve(cached).then((entry) => {
+        if (controller.signal.aborted) return;
+        setResult({
+          key: activeKey,
+          bundle: entry.bundle,
+          fetchedAt: entry.fetchedAt,
+          error: null,
+        });
+      });
+      return () => controller.abort();
+    }
+
     fetchDashboardBundle(settings.userId, range, controller.signal)
       .then((nextBundle) => {
-        setResult({ key: activeKey, bundle: nextBundle, error: null });
+        const ts = writeCachedDashboard(settings.userId, range, nextBundle);
+        setResult({
+          key: activeKey,
+          bundle: nextBundle,
+          fetchedAt: ts,
+          error: null,
+        });
       })
       .catch((err) => {
         if (err instanceof Error && err.name === "AbortError") return;
+        // Fallback to stale cached bundle if available during rate limit / network error
+        if (cached) {
+          setResult({
+            key: activeKey,
+            bundle: {
+              ...cached.bundle,
+              warnings: [
+                ...cached.bundle.warnings,
+                `Showing cached data (live sync failed: ${err instanceof Error ? err.message : "network error"}).`,
+              ],
+            },
+            fetchedAt: cached.fetchedAt,
+            error: null,
+          });
+          return;
+        }
         setResult({
           key: activeKey,
           bundle: null,
+          fetchedAt: null,
           error:
             err instanceof Error
               ? err.message
@@ -88,12 +137,12 @@ export function DashboardClient() {
       });
 
     return () => controller.abort();
-  }, [activeKey, settings.userId, range]);
+  }, [activeKey, settings.userId, range, manualSyncTick]);
 
   useEffect(() => {
     if (!bundle || loading) return;
-    return runDashboardChoreography(contentRef.current, settings.enableMotion);
-  }, [bundle, loading, activeTab, settings.enableMotion]);
+    return runDashboardChoreography(contentRef.current, true);
+  }, [bundle, loading, activeTab]);
 
   function handleOnboardingComplete(userId: string) {
     saveSettings({ ...settings, userId });
@@ -105,15 +154,19 @@ export function DashboardClient() {
       setSelectedRange(next.defaultRange);
     }
     if (!next.userId) {
-      setResult({ key: "", bundle: null, error: null });
+      setResult({ key: "", bundle: null, fetchedAt: null, error: null });
     }
   }
 
   function handleReset() {
     clearStoredSettings();
     setSelectedRange(null);
-    setResult({ key: "", bundle: null, error: null });
+    setResult({ key: "", bundle: null, fetchedAt: null, error: null });
     setPreviewTrack(null);
+  }
+
+  function triggerManualSync() {
+    setManualSyncTick((t) => t + 1);
   }
 
   const showOnboarding = hydrated && !settings.userId;
@@ -153,10 +206,10 @@ export function DashboardClient() {
             {settings.userId && (
               <button
                 type="button"
-                onClick={() => setRefreshTick((t) => t + 1)}
+                onClick={triggerManualSync}
                 disabled={loading}
-                aria-label="Refresh charts"
-                title="Refresh stats"
+                aria-label="Manual sync charts"
+                title="Manual sync from stats.fm"
                 className="flex h-10 w-10 items-center justify-center rounded-full border border-white/15 bg-[var(--bg-card)] text-[var(--text-secondary)] hover:text-white hover:border-white/30 disabled:opacity-50 cursor-pointer"
               >
                 <RefreshCw className={`h-4 w-4 ${loading ? "animate-spin" : ""}`} />
@@ -241,7 +294,6 @@ export function DashboardClient() {
                   topTrack={bundle.tracks[0] ?? null}
                   topAlbum={bundle.albums[0] ?? null}
                   range={range}
-                  enable3D={settings.enable3D}
                   isPreviewPlaying={Boolean(previewTrack)}
                   onPlayPreview={setPreviewTrack}
                 />
@@ -289,7 +341,6 @@ export function DashboardClient() {
                 {(activeTab === "all" || activeTab === "tracks") && (
                   <TopTracksSection
                     tracks={bundle.tracks}
-                    showExplicit={settings.showExplicitBadges}
                     activeTrackId={previewTrack?.id ?? null}
                     forceAll={activeTab === "tracks"}
                     onPlayPreview={setPreviewTrack}
@@ -320,6 +371,10 @@ export function DashboardClient() {
       {settingsOpen && (
         <SettingsDrawer
           settings={settings}
+          activeRange={range}
+          lastFetchedAt={fetchedAt}
+          syncing={loading}
+          onManualSync={triggerManualSync}
           onClose={() => setSettingsOpen(false)}
           onSave={handleSaveSettings}
           onReset={handleReset}

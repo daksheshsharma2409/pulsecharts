@@ -11,7 +11,6 @@ import type { TopTrackItem } from "@/types/statsfm";
 
 interface TopTracksSectionProps {
   tracks: TopTrackItem[];
-  showExplicit: boolean;
   activeTrackId: number | null;
   forceAll?: boolean;
   onPlayPreview: (preview: PreviewTrackInfo) => void;
@@ -19,7 +18,6 @@ interface TopTracksSectionProps {
 
 export function TopTracksSection({
   tracks,
-  showExplicit,
   activeTrackId,
   forceAll = false,
   onPlayPreview,
@@ -105,7 +103,7 @@ export function TopTracksSection({
                     >
                       {item.track.name}
                     </Link>
-                    {showExplicit && item.track.explicit && (
+                    {item.track.explicit && (
                       <span
                         title="Explicit"
                         className="shrink-0 rounded bg-white/15 px-1.5 py-0.5 font-mono-num text-[10px] font-bold text-white"
