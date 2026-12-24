@@ -11,7 +11,6 @@ import { RANGE_OPTIONS, type StatsRange } from "@/types/statsfm";
 
 interface SettingsDrawerProps {
   settings: AppSettings;
-  activeRange: StatsRange;
   lastFetchedAt: number | null;
   syncing: boolean;
   onManualSync: () => void;
@@ -31,7 +30,6 @@ function formatSyncTime(fetchedAt: number | null): string {
 
 export function SettingsDrawer({
   settings,
-  activeRange,
   lastFetchedAt,
   syncing,
   onManualSync,
@@ -63,9 +61,6 @@ export function SettingsDrawer({
     onReset();
     onClose();
   }
-
-  const activeRangeLabel =
-    RANGE_OPTIONS.find((r) => r.value === activeRange)?.label ?? activeRange;
 
   return (
     <div className="fixed inset-0 z-50 flex justify-end bg-black/75 backdrop-blur-sm">
@@ -140,24 +135,21 @@ export function SettingsDrawer({
             </div>
           </form>
 
-          {/* Cache & Manual Sync */}
+          {/* Sync Status & Manual Sync */}
           <div className="flex flex-col gap-3 border-t border-white/10 pt-5">
             <span className="text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
-              Data Sync &amp; Cache
+              Data Sync
             </span>
             <div className="rounded-xl border border-white/10 bg-black/35 p-4 space-y-3">
               <div className="flex items-center justify-between gap-2 text-xs text-[var(--text-secondary)]">
                 <span className="inline-flex items-center gap-1.5">
                   <Clock3 className="h-3.5 w-3.5 text-[var(--accent)]" aria-hidden="true" />
-                  {activeRangeLabel} cache
+                  Auto-syncs every 30 mins
                 </span>
                 <span className="font-mono-num text-white">
                   {formatSyncTime(lastFetchedAt)}
                 </span>
               </div>
-              <p className="text-xs leading-relaxed text-[var(--text-muted)]">
-                To prevent rate limits, fetched ranges are cached in <code>localStorage</code> for 30 minutes. Use Manual Sync to fetch fresh stats immediately.
-              </p>
               <button
                 type="button"
                 onClick={onManualSync}
@@ -165,7 +157,7 @@ export function SettingsDrawer({
                 className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-[var(--accent)]/40 bg-[var(--accent-soft)] px-4 py-2.5 text-sm font-semibold text-[var(--accent)] hover:bg-[var(--accent)] hover:text-black transition disabled:opacity-50 cursor-pointer"
               >
                 <RefreshCw className={`h-4 w-4 ${syncing ? "animate-spin" : ""}`} aria-hidden="true" />
-                {syncing ? "Syncing from stats.fm…" : `Manual Sync (${activeRangeLabel})`}
+                {syncing ? "Syncing all ranges…" : "Manual Sync"}
               </button>
             </div>
           </div>

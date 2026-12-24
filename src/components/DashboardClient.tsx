@@ -24,7 +24,7 @@ import {
   writeCachedDashboard,
   type AppSettings,
 } from "@/lib/storage";
-import type { DashboardBundle, StatsRange } from "@/types/statsfm";
+import { RANGE_OPTIONS, type DashboardBundle, type StatsRange } from "@/types/statsfm";
 
 type ViewTab = "all" | "artists" | "tracks" | "albums" | "genres";
 
@@ -83,8 +83,59 @@ export function DashboardClient() {
 
     const cached = readCachedDashboard(settings.userId, range);
 
+    // Manual sync refreshes all range types so every tab has fresh data
+    if (isManualSync) {
+      const otherRanges = RANGE_OPTIONS.map((o) => o.value).filter((r) => r !== range);
+      Promise.all([
+        fetchDashboardBundle(settings.userId, range, controller.signal),
+        ...otherRanges.map((r) =>
+          fetchDashboardBundle(settings.userId, r, controller.signal)
+            .then((b) => writeCachedDashboard(settings.userId, r, b))
+            .catch(() => null),
+        ),
+      ])
+        .then(([activeBundle]) => {
+          const ts = writeCachedDashboard(settings.userId, range, activeBundle);
+          setResult({
+            key: activeKey,
+            bundle: activeBundle,
+            fetchedAt: ts,
+            error: null,
+          });
+        })
+        .catch((err) => {
+          if (err instanceof Error && err.name === "AbortError") return;
+          if (cached) {
+            setResult({
+              key: activeKey,
+              bundle: {
+                ...cached.bundle,
+                warnings: [
+                  ...cached.bundle.warnings,
+                  `Showing cached data (live sync failed: ${err instanceof Error ? err.message : "network error"}).`,
+                ],
+              },
+              fetchedAt: cached.fetchedAt,
+              error: null,
+            });
+            return;
+          }
+          setResult({
+            key: activeKey,
+            bundle: null,
+            fetchedAt: null,
+            error:
+              err instanceof Error
+                ? err.message
+                : "Failed to load listening telemetry from stats.fm.",
+          });
+        });
+
+      return () => controller.abort();
+    }
+
     // Serve from localStorage without fetching if fetched within the last 30 minutes
-    if (!isManualSync && cached?.isFresh) {
+    if (cached?.isFresh) {
       Promise.resolve(cached).then((entry) => {
         if (controller.signal.aborted) return;
         setResult({
@@ -371,7 +422,6 @@ export function DashboardClient() {
       {settingsOpen && (
         <SettingsDrawer
           settings={settings}
-          activeRange={range}
           lastFetchedAt={fetchedAt}
           syncing={loading}
           onManualSync={triggerManualSync}
