@@ -126,9 +126,9 @@ export function SettingsDrawer({
 
               <label className="flex items-center justify-between gap-3 rounded-xl border border-white/10 bg-black/30 px-4 py-3 cursor-pointer">
                 <div>
-                  <div className="text-sm font-semibold text-white">3D Acoustic Orb</div>
+                  <div className="text-sm font-semibold text-white">3D Album Cover Tilt</div>
                   <div className="text-xs text-[var(--text-muted)]">
-                    Interactive Three.js GLSL shader visual
+                    Interactive 3D perspective tilt on hero cover
                   </div>
                 </div>
                 <input

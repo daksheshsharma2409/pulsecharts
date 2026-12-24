@@ -239,6 +239,7 @@ export function DashboardClient() {
                   stats={bundle.stats}
                   topArtist={bundle.artists[0] ?? null}
                   topTrack={bundle.tracks[0] ?? null}
+                  topAlbum={bundle.albums[0] ?? null}
                   range={range}
                   enable3D={settings.enable3D}
                   isPreviewPlaying={Boolean(previewTrack)}
