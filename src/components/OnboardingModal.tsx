@@ -61,15 +61,15 @@ export function OnboardingModal({ isOpen, onComplete }: OnboardingModalProps) {
       aria-labelledby="onboarding-title"
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-md"
     >
-      <div className="studio-card relative w-full max-w-lg bg-[#11131a] p-6 sm:p-8 shadow-2xl">
+      <div className="studio-card relative w-full max-w-lg bg-[#141720] p-6 sm:p-8 shadow-2xl">
         <div className="flex flex-col gap-5">
           <div className="flex items-center gap-3.5 border-b border-white/10 pb-4">
             <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[var(--accent)] text-black">
               <Disc3 className="h-6 w-6 vinyl-spin" aria-hidden="true" />
             </div>
             <div>
-              <span className="font-mono-num text-[11px] font-semibold uppercase tracking-widest text-[var(--accent)]">
-                Welcome to Nocturne.fm
+              <span className="text-xs font-semibold uppercase tracking-widest text-[var(--accent)]">
+                Welcome to PulseCharts
               </span>
               <h2 id="onboarding-title" className="font-display text-2xl font-bold text-white">
                 Connect your stats.fm ID
@@ -82,7 +82,7 @@ export function OnboardingModal({ isOpen, onComplete }: OnboardingModalProps) {
             <code className="rounded bg-white/10 px-1.5 py-0.5 font-mono-num text-xs text-white">
               stats.fm/user/...
             </code>{" "}
-            link. Saved locally in <code>localStorage</code> and editable anytime in Settings.
+            profile link. Stored locally in <code>localStorage</code> and editable anytime in Settings.
           </p>
 
           <form onSubmit={handleSubmit} className="flex flex-col gap-3">
@@ -103,7 +103,7 @@ export function OnboardingModal({ isOpen, onComplete }: OnboardingModalProps) {
               }}
               placeholder="e.g. your_username or Spotify user ID"
               autoComplete="off"
-              className="w-full rounded-xl border border-white/15 bg-black/50 px-4 py-3 font-mono-num text-sm text-white placeholder:text-[var(--text-muted)] focus:border-[var(--accent)] focus:outline-none"
+              className="w-full rounded-xl border border-white/20 bg-black/50 px-4 py-3 font-mono-num text-sm text-white placeholder:text-[var(--text-muted)] focus:border-[var(--accent)] focus:outline-none"
             />
 
             {error && (
@@ -134,7 +134,7 @@ export function OnboardingModal({ isOpen, onComplete }: OnboardingModalProps) {
             </button>
           </form>
 
-          <p className="text-[11px] text-[var(--text-muted)]">
+          <p className="text-xs text-[var(--text-muted)]">
             Tip: stats.fm app → Profile → Share → Copy link, then paste it above.
           </p>
         </div>

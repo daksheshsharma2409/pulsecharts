@@ -26,7 +26,7 @@ export async function generateMetadata({
   return buildMetadata({
     path: `/albums/${album.id}`,
     title: album.name,
-    description: `${album.name} (${formatReleaseDate(album.releaseDate)}) — full tracklist and metadata on Nocturne Charts.`,
+    description: `${album.name} (${formatReleaseDate(album.releaseDate)}) — full tracklist and metadata on PulseCharts.`,
     ogImage: album.image ?? undefined,
   });
 }

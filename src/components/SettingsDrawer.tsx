@@ -5,7 +5,6 @@ import { Check, RotateCcw, Settings2, X } from "lucide-react";
 import {
   clearStoredSettings,
   parseStatsFmUserInput,
-  type AccentTheme,
   type AppSettings,
 } from "@/lib/storage";
 import { RANGE_OPTIONS, type StatsRange } from "@/types/statsfm";
@@ -16,12 +15,6 @@ interface SettingsDrawerProps {
   onSave: (next: AppSettings) => void;
   onReset: () => void;
 }
-
-const ACCENTS: Array<{ id: AccentTheme; label: string; swatch: string }> = [
-  { id: "mint", label: "Spotify Mint", swatch: "#1ed760" },
-  { id: "amber", label: "Warm Amber", swatch: "#f59e0b" },
-  { id: "sky", label: "Sky Indigo", swatch: "#38bdf8" },
-];
 
 export function SettingsDrawer({
   settings,
@@ -61,14 +54,14 @@ export function SettingsDrawer({
         role="dialog"
         aria-modal="true"
         aria-labelledby="settings-title"
-        className="relative z-10 flex h-full w-full max-w-md flex-col justify-between overflow-y-auto border-l border-white/15 bg-[#0b0f17] p-6 shadow-2xl"
+        className="relative z-10 flex h-full w-full max-w-md flex-col justify-between overflow-y-auto border-l border-white/15 bg-[#10131c] p-6 shadow-2xl"
       >
         <div className="flex flex-col gap-6">
           <div className="flex items-center justify-between border-b border-white/10 pb-4">
             <div className="flex items-center gap-2.5">
               <Settings2 className="h-5 w-5 text-[var(--accent)]" aria-hidden="true" />
-              <h2 id="settings-title" className="font-display text-xl font-bold text-white">
-                Studio Settings
+              <h2 id="settings-title" className="font-display text-2xl font-bold text-white">
+                Settings
               </h2>
             </div>
             <button
@@ -96,10 +89,10 @@ export function SettingsDrawer({
                 value={draft.userId}
                 onChange={(e) => setDraft({ ...draft, userId: e.target.value })}
                 placeholder="Enter stats.fm user ID or URL"
-                className="rounded-xl border border-white/15 bg-black/50 px-3.5 py-2.5 font-mono-num text-sm text-white focus:border-[var(--accent)] focus:outline-none"
+                className="rounded-xl border border-white/20 bg-black/50 px-3.5 py-3 font-mono-num text-sm text-white focus:border-[var(--accent)] focus:outline-none"
               />
-              <p className="text-[11px] text-[var(--text-muted)]">
-                Stored locally in browser <code>localStorage</code>. Clear to return to onboarding.
+              <p className="text-xs text-[var(--text-muted)]">
+                Saved locally in browser <code>localStorage</code>. Clear it to re-open first-time setup.
               </p>
             </div>
 
@@ -108,7 +101,7 @@ export function SettingsDrawer({
                 htmlFor="settings-range"
                 className="text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)]"
               >
-                Default Time Window
+                Default Time Range
               </label>
               <select
                 id="settings-range"
@@ -116,7 +109,7 @@ export function SettingsDrawer({
                 onChange={(e) =>
                   setDraft({ ...draft, defaultRange: e.target.value as StatsRange })
                 }
-                className="rounded-xl border border-white/15 bg-black/70 px-3.5 py-2.5 text-sm text-white focus:border-[var(--accent)] focus:outline-none"
+                className="rounded-xl border border-white/20 bg-black/70 px-3.5 py-3 text-sm text-white focus:border-[var(--accent)] focus:outline-none"
               >
                 {RANGE_OPTIONS.map((opt) => (
                   <option key={opt.value} value={opt.value}>
@@ -126,47 +119,16 @@ export function SettingsDrawer({
               </select>
             </div>
 
-            <div className="flex flex-col gap-2">
+            <div className="flex flex-col gap-3 border-t border-white/10 pt-5">
               <span className="text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
-                Accent Palette
-              </span>
-              <div className="grid grid-cols-3 gap-2">
-                {ACCENTS.map((item) => {
-                  const selected = draft.accentTheme === item.id;
-                  return (
-                    <button
-                      key={item.id}
-                      type="button"
-                      onClick={() => setDraft({ ...draft, accentTheme: item.id })}
-                      className={`flex flex-col items-start gap-2 rounded-xl border p-3 text-left transition cursor-pointer ${
-                        selected
-                          ? "border-[var(--accent)] bg-white/10"
-                          : "border-white/10 bg-black/30 hover:border-white/25"
-                      }`}
-                    >
-                      <span
-                        className="h-3.5 w-3.5 rounded-full"
-                        style={{ backgroundColor: item.swatch }}
-                      />
-                      <span className="text-[11px] font-medium text-white">
-                        {item.label}
-                      </span>
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-
-            <div className="flex flex-col gap-2.5 border-t border-white/10 pt-4">
-              <span className="text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
-                Visual &amp; Motion
+                Display &amp; Motion
               </span>
 
-              <label className="flex items-center justify-between gap-3 rounded-xl border border-white/10 bg-black/30 px-3.5 py-2.5 cursor-pointer">
+              <label className="flex items-center justify-between gap-3 rounded-xl border border-white/10 bg-black/30 px-4 py-3 cursor-pointer">
                 <div>
-                  <div className="text-sm font-medium">3D GLSL Shader Orb</div>
-                  <div className="text-[11px] text-[var(--text-muted)]">
-                    Three.js interactive acoustic shader stage
+                  <div className="text-sm font-semibold text-white">3D Acoustic Orb</div>
+                  <div className="text-xs text-[var(--text-muted)]">
+                    Interactive Three.js GLSL shader visual
                   </div>
                 </div>
                 <input
@@ -177,11 +139,11 @@ export function SettingsDrawer({
                 />
               </label>
 
-              <label className="flex items-center justify-between gap-3 rounded-xl border border-white/10 bg-black/30 px-3.5 py-2.5 cursor-pointer">
+              <label className="flex items-center justify-between gap-3 rounded-xl border border-white/10 bg-black/30 px-4 py-3 cursor-pointer">
                 <div>
-                  <div className="text-sm font-medium">Sway &amp; Scroll Choreography</div>
-                  <div className="text-[11px] text-[var(--text-muted)]">
-                    Anime.js count-ups, sway &amp; scroll reveals
+                  <div className="text-sm font-semibold text-white">Sway &amp; Scroll Animations</div>
+                  <div className="text-xs text-[var(--text-muted)]">
+                    Anime.js count-ups, sway &amp; reveals
                   </div>
                 </div>
                 <input
@@ -192,10 +154,10 @@ export function SettingsDrawer({
                 />
               </label>
 
-              <label className="flex items-center justify-between gap-3 rounded-xl border border-white/10 bg-black/30 px-3.5 py-2.5 cursor-pointer">
+              <label className="flex items-center justify-between gap-3 rounded-xl border border-white/10 bg-black/30 px-4 py-3 cursor-pointer">
                 <div>
-                  <div className="text-sm font-medium">Explicit Content Badges</div>
-                  <div className="text-[11px] text-[var(--text-muted)]">
+                  <div className="text-sm font-semibold text-white">Explicit Track Badges</div>
+                  <div className="text-xs text-[var(--text-muted)]">
                     Show &ldquo;E&rdquo; tag on explicit tracks
                   </div>
                 </div>
@@ -212,11 +174,11 @@ export function SettingsDrawer({
           </form>
         </div>
 
-        <div className="mt-6 flex flex-col gap-2.5 border-t border-white/10 pt-4">
+        <div className="mt-6 flex flex-col gap-3 border-t border-white/10 pt-5">
           <button
             type="submit"
             form="settings-form"
-            className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[var(--accent)] px-4 py-2.5 text-sm font-bold text-black hover:brightness-110 cursor-pointer"
+            className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[var(--accent)] px-4 py-3 text-sm font-bold text-black hover:brightness-110 cursor-pointer"
           >
             <Check className="h-4 w-4" aria-hidden="true" />
             Save Settings
@@ -224,7 +186,7 @@ export function SettingsDrawer({
           <button
             type="button"
             onClick={handleClear}
-            className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-white/15 bg-white/5 px-4 py-2.5 text-xs font-medium text-[var(--text-secondary)] hover:border-rose-500/40 hover:bg-rose-500/10 hover:text-rose-200 cursor-pointer"
+            className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-white/15 bg-white/5 px-4 py-3 text-xs font-semibold text-[var(--text-secondary)] hover:border-rose-500/40 hover:bg-rose-500/10 hover:text-rose-200 cursor-pointer"
           >
             <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
             Reset Stored User &amp; Settings

@@ -10,37 +10,39 @@ import type { TopAlbumItem } from "@/types/statsfm";
 
 interface TopAlbumsSectionProps {
   albums: TopAlbumItem[];
+  forceAll?: boolean;
 }
 
-export function TopAlbumsSection({ albums }: TopAlbumsSectionProps) {
+export function TopAlbumsSection({ albums, forceAll = false }: TopAlbumsSectionProps) {
   const [expanded, setExpanded] = useState(false);
-  const visible = expanded ? albums : albums.slice(0, 8);
+  const showAll = forceAll || expanded;
+  const visible = showAll ? albums : albums.slice(0, 8);
 
   return (
     <section id="albums" aria-labelledby="albums-heading" className="space-y-5">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <span className="font-mono-num text-[11px] font-semibold uppercase tracking-widest text-[var(--accent)]">
-            04 • Records
+          <span className="text-xs font-semibold uppercase tracking-widest text-[var(--accent)]">
+            Album Collection
           </span>
-          <h2 id="albums-heading" className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-white">
+          <h2 id="albums-heading" className="font-display text-3xl font-bold tracking-tight text-white">
             Top Albums
           </h2>
         </div>
 
-        {albums.length > 8 && (
+        {!forceAll && albums.length > 8 && (
           <button
             type="button"
             onClick={() => setExpanded((v) => !v)}
-            className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-[var(--bg-card)] px-4 py-1.5 text-xs font-medium text-[var(--text-secondary)] hover:border-white/30 hover:text-white transition cursor-pointer"
+            className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-[var(--bg-card)] px-4 py-2 text-xs sm:text-sm font-semibold text-white hover:border-[var(--accent)] transition cursor-pointer"
           >
             {expanded ? (
               <>
-                Show Top 8 <ChevronUp className="h-3.5 w-3.5" />
+                Show Top 8 <ChevronUp className="h-4 w-4" />
               </>
             ) : (
               <>
-                View All ({albums.length}) <ChevronDown className="h-3.5 w-3.5" />
+                View All ({albums.length}) <ChevronDown className="h-4 w-4" />
               </>
             )}
           </button>
@@ -55,7 +57,7 @@ export function TopAlbumsSection({ albums }: TopAlbumsSectionProps) {
       ) : (
         <div
           data-stagger-group="albums"
-          className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4"
+          className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4"
         >
           {visible.map((item) => {
             const listen = formatListeningTime(item.playedMs);
@@ -64,7 +66,7 @@ export function TopAlbumsSection({ albums }: TopAlbumsSectionProps) {
                 key={`${item.position}-${item.album.id}`}
                 href={`/albums/${item.album.id}`}
                 data-stagger-item
-                className="studio-card studio-card-hover group flex flex-col gap-3 p-4"
+                className="studio-card studio-card-hover group flex flex-col gap-3.5 p-4"
               >
                 <div className="relative pr-5">
                   <div
@@ -75,11 +77,11 @@ export function TopAlbumsSection({ albums }: TopAlbumsSectionProps) {
                     <Artwork
                       src={item.album.image}
                       alt={item.album.name}
-                      size={220}
+                      size={240}
                       rounded="lg"
-                      className="w-full h-44"
+                      className="w-full h-48"
                     />
-                    <span className="font-mono-num absolute left-2.5 top-2.5 rounded-full border border-white/20 bg-black/75 px-2.5 py-0.5 text-[11px] font-bold text-white backdrop-blur">
+                    <span className="font-mono-num absolute left-2.5 top-2.5 rounded-full border border-white/25 bg-black/80 px-3 py-0.5 text-xs font-bold text-white backdrop-blur">
                       #{item.position}
                     </span>
                   </div>
@@ -87,19 +89,19 @@ export function TopAlbumsSection({ albums }: TopAlbumsSectionProps) {
 
                 <div className="flex items-start justify-between gap-2">
                   <div className="min-w-0 flex-1">
-                    <h3 className="truncate text-sm font-bold text-white group-hover:text-[var(--accent)] transition">
+                    <h3 className="truncate text-base font-bold text-white group-hover:text-[var(--accent)] transition">
                       {item.album.name}
                     </h3>
-                    <p className="mt-0.5 truncate text-xs text-[var(--text-secondary)]">
+                    <p className="mt-0.5 truncate text-sm text-[var(--text-secondary)]">
                       {item.album.artists?.map((a) => a.name).join(", ") || "Various Artists"}
                     </p>
                   </div>
                   <IndicatorBadge indicator={item.indicator} />
                 </div>
 
-                <div className="flex items-center justify-between border-t border-white/10 pt-2.5 font-mono-num text-[11px] text-[var(--text-muted)]">
-                  <span className="inline-flex items-center gap-1.5 text-[var(--text-secondary)]">
-                    <Disc3 className="h-3.5 w-3.5 text-[var(--accent)]" aria-hidden="true" />
+                <div className="flex items-center justify-between border-t border-white/10 pt-3 font-mono-num text-xs text-[var(--text-secondary)]">
+                  <span className="inline-flex items-center gap-1.5 font-semibold text-white">
+                    <Disc3 className="h-4 w-4 text-[var(--accent)]" aria-hidden="true" />
                     {item.streams != null
                       ? `${item.streams} streams`
                       : `${item.album.totalTracks ?? "—"} tracks`}

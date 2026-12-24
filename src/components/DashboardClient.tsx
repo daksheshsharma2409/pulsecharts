@@ -24,6 +24,16 @@ import {
 } from "@/lib/storage";
 import type { DashboardBundle, StatsRange } from "@/types/statsfm";
 
+type ViewTab = "all" | "artists" | "tracks" | "albums" | "genres";
+
+const VIEW_TABS: Array<{ id: ViewTab; label: string }> = [
+  { id: "all", label: "Overview" },
+  { id: "artists", label: "Artists" },
+  { id: "tracks", label: "Tracks" },
+  { id: "albums", label: "Albums" },
+  { id: "genres", label: "Genres" },
+];
+
 const emptySubscribe = () => () => {};
 
 export function DashboardClient() {
@@ -40,6 +50,7 @@ export function DashboardClient() {
   );
   const [selectedRange, setSelectedRange] = useState<StatsRange | null>(null);
   const range = selectedRange ?? settings.defaultRange;
+  const [activeTab, setActiveTab] = useState<ViewTab>("all");
   const [refreshTick, setRefreshTick] = useState(0);
   const [result, setResult] = useState<{
     key: string;
@@ -55,10 +66,6 @@ export function DashboardClient() {
   const loading = Boolean(activeKey) && result.key !== activeKey;
   const bundle = result.bundle;
   const error = result.key === activeKey ? result.error : null;
-
-  useEffect(() => {
-    document.documentElement.setAttribute("data-accent", settings.accentTheme);
-  }, [settings.accentTheme]);
 
   useEffect(() => {
     if (!activeKey || !settings.userId) return;
@@ -86,7 +93,7 @@ export function DashboardClient() {
   useEffect(() => {
     if (!bundle || loading) return;
     return runDashboardChoreography(contentRef.current, settings.enableMotion);
-  }, [bundle, loading, settings.enableMotion]);
+  }, [bundle, loading, activeTab, settings.enableMotion]);
 
   function handleOnboardingComplete(userId: string) {
     saveSettings({ ...settings, userId });
@@ -113,15 +120,15 @@ export function DashboardClient() {
 
   return (
     <div className="min-h-screen flex flex-col bg-[var(--bg-canvas)]">
-      {/* Crisp Studio Top Navigation */}
-      <header className="sticky top-0 z-30 border-b border-white/10 bg-[#090a0f]/90 backdrop-blur-md">
-        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
+      {/* Studio Top Navigation */}
+      <header className="sticky top-0 z-30 border-b border-white/10 bg-[#0a0c10]/95 backdrop-blur-md">
+        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3.5 sm:px-6">
           <a href="#" className="flex items-center gap-2.5">
-            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[var(--accent)] text-black">
-              <Disc3 className="h-4 w-4 vinyl-spin" aria-hidden="true" />
+            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[var(--accent)] text-black">
+              <Disc3 className="h-5 w-5 vinyl-spin" aria-hidden="true" />
             </span>
-            <span className="font-display text-lg font-bold tracking-tight text-white">
-              Nocturne<span className="text-[var(--accent)]">.fm</span>
+            <span className="font-display text-xl font-bold tracking-tight text-white">
+              Pulse<span className="text-[var(--accent)]">Charts</span>
             </span>
           </a>
 
@@ -129,15 +136,15 @@ export function DashboardClient() {
             <RangeSelector value={range} onChange={setSelectedRange} compact />
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2.5">
             {settings.userId && (
               <button
                 type="button"
                 onClick={() => setSettingsOpen(true)}
-                className="hidden sm:inline-flex items-center gap-2 rounded-full border border-white/10 bg-[var(--bg-card)] px-3 py-1.5 text-xs text-[var(--text-secondary)] hover:border-white/25 hover:text-white transition cursor-pointer"
+                className="hidden sm:inline-flex items-center gap-2 rounded-full border border-white/15 bg-[var(--bg-card)] px-3.5 py-2 text-xs sm:text-sm font-medium text-[var(--text-secondary)] hover:border-white/30 hover:text-white transition cursor-pointer"
               >
-                <User className="h-3.5 w-3.5 text-[var(--accent)]" aria-hidden="true" />
-                <span className="max-w-[140px] truncate font-medium">
+                <User className="h-4 w-4 text-[var(--accent)]" aria-hidden="true" />
+                <span className="max-w-[160px] truncate">
                   {bundle?.user?.displayName || settings.userId}
                 </span>
               </button>
@@ -149,8 +156,8 @@ export function DashboardClient() {
                 onClick={() => setRefreshTick((t) => t + 1)}
                 disabled={loading}
                 aria-label="Refresh charts"
-                title="Refresh telemetry"
-                className="flex h-9 w-9 items-center justify-center rounded-full border border-white/10 bg-[var(--bg-card)] text-[var(--text-secondary)] hover:text-white hover:border-white/25 disabled:opacity-50 cursor-pointer"
+                title="Refresh stats"
+                className="flex h-10 w-10 items-center justify-center rounded-full border border-white/15 bg-[var(--bg-card)] text-[var(--text-secondary)] hover:text-white hover:border-white/30 disabled:opacity-50 cursor-pointer"
               >
                 <RefreshCw className={`h-4 w-4 ${loading ? "animate-spin" : ""}`} />
               </button>
@@ -159,10 +166,10 @@ export function DashboardClient() {
             <button
               type="button"
               onClick={() => setSettingsOpen(true)}
-              aria-label="Open studio settings"
-              className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-[var(--bg-card)] px-3.5 py-2 text-xs font-semibold text-white hover:border-[var(--accent)]/60 transition cursor-pointer"
+              aria-label="Open settings"
+              className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-[var(--bg-card)] px-4 py-2 text-xs sm:text-sm font-semibold text-white hover:border-[var(--accent)] transition cursor-pointer"
             >
-              <Settings2 className="h-3.5 w-3.5 text-[var(--accent)]" aria-hidden="true" />
+              <Settings2 className="h-4 w-4 text-[var(--accent)]" aria-hidden="true" />
               <span className="hidden sm:inline">Settings</span>
             </button>
           </div>
@@ -170,8 +177,8 @@ export function DashboardClient() {
       </header>
 
       {/* Main Content */}
-      <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-6 sm:px-6 sm:py-8 space-y-12 pb-28">
-        {/* Mobile Range Bar */}
+      <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-6 sm:px-6 sm:py-8 space-y-10 pb-28">
+        {/* Mobile Range Selector */}
         <div className="md:hidden">
           <RangeSelector value={range} onChange={setSelectedRange} />
         </div>
@@ -185,14 +192,14 @@ export function DashboardClient() {
             <div className="flex items-start gap-3">
               <AlertTriangle className="h-5 w-5 shrink-0 text-rose-300 mt-0.5" aria-hidden="true" />
               <div>
-                <h2 className="text-sm font-bold text-rose-200">Unable to fetch stats.fm data</h2>
-                <p className="mt-0.5 text-xs text-rose-200/80">{error}</p>
+                <h2 className="text-base font-bold text-rose-200">Unable to fetch stats.fm data</h2>
+                <p className="mt-0.5 text-sm text-rose-200/85">{error}</p>
               </div>
             </div>
             <button
               type="button"
               onClick={() => setSettingsOpen(true)}
-              className="shrink-0 rounded-full bg-white/15 px-4 py-2 text-xs font-semibold text-white hover:bg-white/25 cursor-pointer"
+              className="shrink-0 rounded-full bg-white/15 px-4 py-2 text-sm font-semibold text-white hover:bg-white/25 cursor-pointer"
             >
               Check User ID
             </button>
@@ -200,7 +207,7 @@ export function DashboardClient() {
         )}
 
         {bundle?.warnings && bundle.warnings.length > 0 && (
-          <div className="studio-card border-amber-400/30 bg-amber-400/10 px-4 py-3 text-xs text-amber-200">
+          <div className="studio-card border-amber-400/30 bg-amber-400/10 px-4 py-3 text-sm text-amber-200">
             {bundle.warnings.join(" • ")}
           </div>
         )}
@@ -214,7 +221,7 @@ export function DashboardClient() {
             message="Connect your stats.fm user ID to load your personal Spotify charts."
           />
         ) : bundle ? (
-          <div ref={contentRef} className="space-y-14">
+          <div ref={contentRef} className="space-y-10">
             {!bundle.user &&
             !bundle.stats &&
             bundle.artists.length === 0 &&
@@ -234,28 +241,73 @@ export function DashboardClient() {
                   topTrack={bundle.tracks[0] ?? null}
                   range={range}
                   enable3D={settings.enable3D}
-                  accent={settings.accentTheme}
                   isPreviewPlaying={Boolean(previewTrack)}
                   onPlayPreview={setPreviewTrack}
                 />
 
-                <TopArtistsSection artists={bundle.artists} />
-
-                <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-start">
-                  <div className="lg:col-span-7">
-                    <TopTracksSection
-                      tracks={bundle.tracks}
-                      showExplicit={settings.showExplicitBadges}
-                      activeTrackId={previewTrack?.id ?? null}
-                      onPlayPreview={setPreviewTrack}
-                    />
+                {/* Full-Width Section View Switcher */}
+                <div className="flex flex-wrap items-center justify-between gap-4 border-y border-white/10 py-3">
+                  <div
+                    role="tablist"
+                    aria-label="Chart sections"
+                    className="flex flex-wrap items-center gap-2"
+                  >
+                    {VIEW_TABS.map((tab) => {
+                      const active = activeTab === tab.id;
+                      return (
+                        <button
+                          key={tab.id}
+                          type="button"
+                          role="tab"
+                          aria-selected={active}
+                          onClick={() => setActiveTab(tab.id)}
+                          className={`rounded-full px-4 py-2 text-sm font-semibold transition cursor-pointer ${
+                            active
+                              ? "bg-white text-black"
+                              : "bg-[var(--bg-card)] text-[var(--text-secondary)] hover:bg-[var(--bg-card-hover)] hover:text-white"
+                          }`}
+                        >
+                          {tab.label}
+                        </button>
+                      );
+                    })}
                   </div>
-                  <div className="lg:col-span-5">
-                    <TopGenresSection genres={bundle.genres} />
-                  </div>
+                  <span className="text-xs sm:text-sm text-[var(--text-muted)]">
+                    Click any artist, track, or album to inspect details
+                  </span>
                 </div>
 
-                <TopAlbumsSection albums={bundle.albums} />
+                {/* Full-Width Uncrowded Sections */}
+                {(activeTab === "all" || activeTab === "artists") && (
+                  <TopArtistsSection
+                    artists={bundle.artists}
+                    forceAll={activeTab === "artists"}
+                  />
+                )}
+
+                {(activeTab === "all" || activeTab === "tracks") && (
+                  <TopTracksSection
+                    tracks={bundle.tracks}
+                    showExplicit={settings.showExplicitBadges}
+                    activeTrackId={previewTrack?.id ?? null}
+                    forceAll={activeTab === "tracks"}
+                    onPlayPreview={setPreviewTrack}
+                  />
+                )}
+
+                {(activeTab === "all" || activeTab === "albums") && (
+                  <TopAlbumsSection
+                    albums={bundle.albums}
+                    forceAll={activeTab === "albums"}
+                  />
+                )}
+
+                {(activeTab === "all" || activeTab === "genres") && (
+                  <TopGenresSection
+                    genres={bundle.genres}
+                    forceAll={activeTab === "genres"}
+                  />
+                )}
               </>
             )}
           </div>

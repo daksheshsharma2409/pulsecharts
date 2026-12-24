@@ -20,7 +20,7 @@ export default function NotFound() {
             Lost in the groove
           </h1>
           <p className="text-sm leading-relaxed text-[var(--text-secondary)]">
-            This URL doesn&apos;t match any chart, artist, album, or track in Nocturne Press.
+            This URL doesn&apos;t match any chart, artist, album, or track in PulseCharts.
           </p>
         </div>
 

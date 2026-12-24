@@ -26,7 +26,7 @@ export async function generateMetadata({
   return buildMetadata({
     path: `/artists/${artist.id}`,
     title: artist.name,
-    description: `${artist.name} — ${formatCompactNumber(artist.followers)} followers, genres, top tracks, and discography on Nocturne Charts.`,
+    description: `${artist.name} — ${formatCompactNumber(artist.followers)} followers, genres, top tracks, and discography on PulseCharts.`,
     ogImage: artist.image ?? undefined,
   });
 }

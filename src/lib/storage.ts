@@ -1,11 +1,8 @@
 import type { StatsRange } from "@/types/statsfm";
 
-export type AccentTheme = "mint" | "amber" | "sky";
-
 export interface AppSettings {
   userId: string;
   defaultRange: StatsRange;
-  accentTheme: AccentTheme;
   enable3D: boolean;
   enableMotion: boolean;
   showExplicitBadges: boolean;
@@ -19,7 +16,6 @@ export const STORAGE_KEYS = {
 export const DEFAULT_SETTINGS: AppSettings = {
   userId: "",
   defaultRange: "weeks",
-  accentTheme: "mint",
   enable3D: true,
   enableMotion: true,
   showExplicitBadges: true,
@@ -28,13 +24,6 @@ export const DEFAULT_SETTINGS: AppSettings = {
 let cachedRawKey: string | null = null;
 let cachedSnapshot: AppSettings = DEFAULT_SETTINGS;
 const listeners = new Set<() => void>();
-
-function normalizeAccent(value: unknown): AccentTheme {
-  if (value === "mint" || value === "amber" || value === "sky") {
-    return value;
-  }
-  return DEFAULT_SETTINGS.accentTheme;
-}
 
 function notifyListeners() {
   listeners.forEach((listener) => listener());
@@ -76,10 +65,11 @@ export function loadSettings(): AppSettings {
     const parsed = rawSettings ? (JSON.parse(rawSettings) as Partial<AppSettings>) : {};
     cachedRawKey = combinedKey;
     cachedSnapshot = {
-      ...DEFAULT_SETTINGS,
-      ...parsed,
-      accentTheme: normalizeAccent(parsed.accentTheme),
       userId: (parsed.userId ?? rawUserId).trim(),
+      defaultRange: parsed.defaultRange ?? DEFAULT_SETTINGS.defaultRange,
+      enable3D: parsed.enable3D ?? DEFAULT_SETTINGS.enable3D,
+      enableMotion: parsed.enableMotion ?? DEFAULT_SETTINGS.enableMotion,
+      showExplicitBadges: parsed.showExplicitBadges ?? DEFAULT_SETTINGS.showExplicitBadges,
     };
     return cachedSnapshot;
   } catch {
@@ -90,9 +80,8 @@ export function loadSettings(): AppSettings {
 export function saveSettings(next: AppSettings): void {
   if (typeof window === "undefined") return;
   try {
-    const cleaned = {
+    const cleaned: AppSettings = {
       ...next,
-      accentTheme: normalizeAccent(next.accentTheme),
       userId: next.userId.trim(),
     };
     window.localStorage.setItem(STORAGE_KEYS.USER_ID, cleaned.userId);

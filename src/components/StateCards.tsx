@@ -60,9 +60,9 @@ export function SectionEmptyCard({
       role="status"
       className="studio-card flex flex-col items-center justify-center gap-2 p-8 text-center"
     >
-      <AlertCircle className="h-7 w-7 text-[var(--text-muted)]" aria-hidden="true" />
-      <h3 className="text-sm font-semibold text-white">{title}</h3>
-      <p className="max-w-md text-xs leading-relaxed text-[var(--text-secondary)]">
+      <AlertCircle className="h-8 w-8 text-[var(--text-secondary)]" aria-hidden="true" />
+      <h3 className="text-base font-bold text-white">{title}</h3>
+      <p className="max-w-md text-sm leading-relaxed text-[var(--text-secondary)]">
         {message}
       </p>
     </div>
