@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { ChevronDown, ChevronUp } from "lucide-react";
+import { ChevronDown, ChevronUp, Disc3 } from "lucide-react";
 import { Artwork } from "@/components/Artwork";
 import { IndicatorBadge, SectionEmptyCard } from "@/components/StateCards";
 import { formatListeningTime } from "@/lib/format";
@@ -18,13 +18,13 @@ export function TopAlbumsSection({ albums }: TopAlbumsSectionProps) {
 
   return (
     <section id="albums" aria-labelledby="albums-heading" className="space-y-6">
-      <div className="flex flex-wrap items-end justify-between gap-3 border-b border-white/15 pb-4">
+      <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <span className="font-mono-num text-[11px] font-semibold uppercase tracking-[0.2em] text-[var(--accent)]">
-            03 / Vinyl Sleeve Shelf
+          <span className="font-mono-num text-xs font-semibold uppercase tracking-widest text-[var(--accent)]">
+            03 • Records
           </span>
-          <h2 id="albums-heading" className="font-editorial text-4xl sm:text-5xl tracking-tight text-white">
-            Pressed <span className="italic text-[var(--text-secondary)]">Albums</span>
+          <h2 id="albums-heading" className="font-display text-3xl font-bold tracking-tight text-white">
+            Top Albums
           </h2>
         </div>
 
@@ -32,7 +32,7 @@ export function TopAlbumsSection({ albums }: TopAlbumsSectionProps) {
           <button
             type="button"
             onClick={() => setExpanded((v) => !v)}
-            className="inline-flex items-center gap-1.5 border border-white/20 bg-black/50 px-4 py-2 font-mono-num text-xs font-medium text-white hover:border-[var(--accent)] hover:text-[var(--accent)] transition cursor-pointer"
+            className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/[0.04] px-4 py-1.5 text-xs font-medium text-[var(--text-secondary)] hover:border-white/30 hover:text-white transition cursor-pointer"
           >
             {expanded ? (
               <>
@@ -40,7 +40,7 @@ export function TopAlbumsSection({ albums }: TopAlbumsSectionProps) {
               </>
             ) : (
               <>
-                Show All {albums.length} <ChevronDown className="h-3.5 w-3.5" />
+                View All ({albums.length}) <ChevronDown className="h-3.5 w-3.5" />
               </>
             )}
           </button>
@@ -55,7 +55,7 @@ export function TopAlbumsSection({ albums }: TopAlbumsSectionProps) {
       ) : (
         <div
           data-stagger-group="albums"
-          className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4"
+          className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4"
         >
           {visible.map((item) => {
             const listen = formatListeningTime(item.playedMs);
@@ -64,24 +64,23 @@ export function TopAlbumsSection({ albums }: TopAlbumsSectionProps) {
                 key={`${item.position}-${item.album.id}`}
                 href={`/albums/${item.album.id}`}
                 data-stagger-item
-                className="press-panel press-panel-hover group flex flex-col gap-4 p-4"
+                className="surface-card surface-card-hover group flex flex-col gap-3.5 p-4"
               >
-                {/* Vinyl Jacket + Peeking Vinyl Record on Hover */}
-                <div className="relative pr-6">
+                <div className="relative pr-5">
                   <div
                     aria-hidden="true"
-                    className="vinyl-disc-peek absolute right-2 top-2 bottom-2 aspect-square rounded-full border border-white/15 bg-[radial-gradient(circle_at_center,#c8ff00_0%,#c8ff00_14%,#141418_15%,#1c1c22_42%,#0c0c0f_43%,#16161b_72%,#0a0a0d_100%)] shadow-xl"
+                    className="vinyl-disc-peek absolute right-2 top-2 bottom-2 aspect-square rounded-full border border-white/15 bg-[radial-gradient(circle_at_center,var(--accent)_0%,var(--accent)_14%,#121620_15%,#1b2230_45%,#0b0f17_46%,#141a26_75%,#07090f_100%)] shadow-xl"
                   />
-                  <div className="relative z-10 overflow-hidden bg-black">
+                  <div className="relative z-10 overflow-hidden rounded-xl">
                     <Artwork
                       src={item.album.image}
                       alt={item.album.name}
                       size={220}
-                      rounded="md"
-                      className="w-full h-48 border-white/15"
+                      rounded="lg"
+                      className="w-full h-48"
                     />
-                    <span className="font-mono-num absolute left-2 top-2 bg-[var(--bg-paper)] px-2 py-0.5 text-[11px] font-bold text-[var(--ink-paper)]">
-                      #{String(item.position).padStart(2, "0")}
+                    <span className="font-mono-num absolute left-2.5 top-2.5 rounded-full border border-white/20 bg-black/75 px-2.5 py-0.5 text-[11px] font-bold text-white backdrop-blur">
+                      #{item.position}
                     </span>
                   </div>
                 </div>
@@ -99,7 +98,8 @@ export function TopAlbumsSection({ albums }: TopAlbumsSectionProps) {
                 </div>
 
                 <div className="flex items-center justify-between border-t border-white/10 pt-2.5 font-mono-num text-[11px] text-[var(--text-muted)]">
-                  <span className="text-[var(--text-secondary)]">
+                  <span className="inline-flex items-center gap-1.5 text-[var(--text-secondary)]">
+                    <Disc3 className="h-3.5 w-3.5 text-[var(--accent)]" aria-hidden="true" />
                     {item.streams != null
                       ? `${item.streams} streams`
                       : `${item.album.totalTracks ?? "—"} tracks`}

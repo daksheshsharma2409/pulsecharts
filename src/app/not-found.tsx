@@ -4,20 +4,20 @@ import { ArrowLeft, Disc3 } from "lucide-react";
 export default function NotFound() {
   return (
     <main className="relative flex min-h-screen flex-col items-center justify-center overflow-hidden px-6 py-20 text-center">
-      <div className="press-panel relative z-10 flex max-w-md flex-col items-center gap-6 p-8 sm:p-10 shadow-2xl">
+      <div className="surface-card relative z-10 flex max-w-md flex-col items-center gap-6 p-8 sm:p-10 shadow-2xl">
         <div className="relative flex h-24 w-24 items-center justify-center rounded-full border border-white/20 bg-black">
           <Disc3 className="h-14 w-14 text-[var(--accent)] vinyl-spin" aria-hidden="true" />
-          <span className="font-mono-num absolute -bottom-2 bg-[var(--bg-paper)] px-2.5 py-0.5 text-xs font-bold text-[var(--ink-paper)]">
+          <span className="font-mono-num absolute -bottom-2 rounded-full bg-[var(--accent)] px-2.5 py-0.5 text-xs font-bold text-black">
             404
           </span>
         </div>
 
         <div className="space-y-2">
           <span className="font-mono-num text-[11px] font-semibold uppercase tracking-[0.2em] text-[var(--accent)]">
-            Side B Missing
+            Track Not Found
           </span>
-          <h1 className="font-editorial text-4xl tracking-tight text-white">
-            Lost in the <span className="italic text-[var(--accent)]">groove</span>
+          <h1 className="font-display text-3xl font-bold tracking-tight text-white">
+            Lost in the groove
           </h1>
           <p className="text-sm leading-relaxed text-[var(--text-secondary)]">
             This URL doesn&apos;t match any chart, artist, album, or track in Nocturne Press.

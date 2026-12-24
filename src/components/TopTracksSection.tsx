@@ -23,33 +23,33 @@ export function TopTracksSection({
   onPlayPreview,
 }: TopTracksSectionProps) {
   const [expanded, setExpanded] = useState(false);
-  const visible = expanded ? tracks : tracks.slice(0, 12);
+  const visible = expanded ? tracks : tracks.slice(0, 10);
 
   return (
     <section id="tracks" aria-labelledby="tracks-heading" className="space-y-6">
-      <div className="flex flex-wrap items-end justify-between gap-3 border-b border-white/15 pb-4">
+      <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <span className="font-mono-num text-[11px] font-semibold uppercase tracking-[0.2em] text-[var(--accent)]">
-            02 / Tape Deck Rotation
+          <span className="font-mono-num text-xs font-semibold uppercase tracking-widest text-[var(--accent)]">
+            02 • Rotation
           </span>
-          <h2 id="tracks-heading" className="font-editorial text-4xl sm:text-5xl tracking-tight text-white">
-            Top <span className="italic text-[var(--text-secondary)]">Tracks</span>
+          <h2 id="tracks-heading" className="font-display text-3xl font-bold tracking-tight text-white">
+            Top Tracks
           </h2>
         </div>
 
-        {tracks.length > 12 && (
+        {tracks.length > 10 && (
           <button
             type="button"
             onClick={() => setExpanded((v) => !v)}
-            className="inline-flex items-center gap-1.5 border border-white/20 bg-black/50 px-4 py-2 font-mono-num text-xs font-medium text-white hover:border-[var(--accent)] hover:text-[var(--accent)] transition cursor-pointer"
+            className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/[0.04] px-4 py-1.5 text-xs font-medium text-[var(--text-secondary)] hover:border-white/30 hover:text-white transition cursor-pointer"
           >
             {expanded ? (
               <>
-                Show Top 12 <ChevronUp className="h-3.5 w-3.5" />
+                Show Top 10 <ChevronUp className="h-3.5 w-3.5" />
               </>
             ) : (
               <>
-                Show All {tracks.length} <ChevronDown className="h-3.5 w-3.5" />
+                View All ({tracks.length}) <ChevronDown className="h-3.5 w-3.5" />
               </>
             )}
           </button>
@@ -64,7 +64,7 @@ export function TopTracksSection({
       ) : (
         <div
           data-stagger-group="tracks"
-          className="press-panel divide-y divide-white/10 overflow-hidden"
+          className="surface-card divide-y divide-white/10 overflow-hidden"
         >
           {visible.map((item) => {
             const album = item.track.albums?.[0];
@@ -77,7 +77,7 @@ export function TopTracksSection({
               <div
                 key={`${item.position}-${item.track.id}`}
                 data-stagger-item
-                className={`group flex items-center gap-3 px-4 py-3.5 transition hover:bg-white/[0.04] sm:gap-5 sm:px-6 ${
+                className={`group flex items-center gap-3 px-4 py-3.5 transition hover:bg-white/[0.05] sm:gap-4 sm:px-5 ${
                   isPlaying ? "bg-[var(--accent-soft)]" : ""
                 }`}
               >
@@ -90,7 +90,7 @@ export function TopTracksSection({
                     src={album?.image}
                     alt={item.track.name}
                     size={48}
-                    rounded="md"
+                    rounded="lg"
                   />
                 </Link>
 
@@ -105,7 +105,7 @@ export function TopTracksSection({
                     {showExplicit && item.track.explicit && (
                       <span
                         title="Explicit"
-                        className="shrink-0 border border-white/25 px-1 font-mono-num text-[9px] font-bold text-white/80"
+                        className="shrink-0 rounded bg-white/15 px-1.5 py-0.2 font-mono-num text-[9px] font-bold text-white/85"
                       >
                         E
                       </span>
@@ -123,7 +123,7 @@ export function TopTracksSection({
                       <span key={artist.id}>
                         <Link
                           href={`/artists/${artist.id}`}
-                          className="hover:text-white underline decoration-white/15 underline-offset-2"
+                          className="hover:text-white transition"
                         >
                           {artist.name}
                         </Link>
@@ -146,14 +146,14 @@ export function TopTracksSection({
 
                 <div className="hidden items-center gap-3 sm:flex">
                   {item.streams != null && (
-                    <span className="font-mono-num border border-white/10 px-2.5 py-0.5 text-[11px] text-[var(--text-secondary)]">
+                    <span className="font-mono-num rounded-full bg-white/[0.06] px-2.5 py-0.5 text-[11px] text-[var(--text-secondary)]">
                       {item.streams} plays
                     </span>
                   )}
                   <IndicatorBadge indicator={item.indicator} />
                 </div>
 
-                <span className="font-mono-num w-12 shrink-0 text-right text-xs text-[var(--text-muted)]">
+                <span className="font-mono-num w-11 shrink-0 text-right text-xs text-[var(--text-muted)]">
                   {formatDurationMs(item.track.durationMs)}
                 </span>
 
@@ -170,7 +170,7 @@ export function TopTracksSection({
                       })
                     }
                     aria-label={`Play 30s preview of ${item.track.name}`}
-                    className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-white/20 bg-black/50 text-white hover:border-[var(--accent)] hover:bg-[var(--accent)] hover:text-black transition cursor-pointer"
+                    className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-white/15 bg-white/[0.05] text-white hover:border-[var(--accent)] hover:bg-[var(--accent)] hover:text-black transition cursor-pointer"
                   >
                     <Play className="h-3.5 w-3.5 translate-x-0.5" />
                   </button>

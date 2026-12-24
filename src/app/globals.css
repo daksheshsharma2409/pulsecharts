@@ -1,40 +1,41 @@
 @import "tailwindcss";
 
 :root {
-  --bg-canvas: #0b0b0d;
-  --bg-panel: rgba(18, 18, 22, 0.78);
-  --bg-elevated: rgba(27, 27, 34, 0.9);
-  --bg-paper: #f2efe9;
-  --ink-paper: #0b0b0d;
-  --border-hairline: rgba(255, 255, 255, 0.11);
-  --border-strong: rgba(255, 255, 255, 0.28);
-  --text-primary: #f5f3ee;
-  --text-secondary: #a4a8b3;
-  --text-muted: #6e7380;
-  --accent: #c8ff00;
-  --accent-soft: rgba(200, 255, 0, 0.12);
-  --accent-glow: rgba(200, 255, 0, 0.35);
-  --gold: #f4c95d;
-}
-
-[data-accent="emerald"] {
+  --bg-canvas: #06080c;
+  --bg-surface: rgba(12, 16, 24, 0.62);
+  --bg-elevated: rgba(20, 26, 38, 0.8);
+  --border-subtle: rgba(255, 255, 255, 0.09);
+  --border-strong: rgba(255, 255, 255, 0.22);
+  --text-primary: #f7f9fc;
+  --text-secondary: #a1abbe;
+  --text-muted: #687387;
   --accent: #1ed760;
+  --accent-secondary: #38bdf8;
   --accent-soft: rgba(30, 215, 96, 0.14);
   --accent-glow: rgba(30, 215, 96, 0.35);
+  --gold: #fbbf24;
 }
 
-[data-accent="vermilion"] {
-  --accent: #ff5733;
-  --accent-soft: rgba(255, 87, 51, 0.15);
-  --accent-glow: rgba(255, 87, 51, 0.35);
+[data-accent="coral"] {
+  --accent: #ff6b4a;
+  --accent-secondary: #fbbf24;
+  --accent-soft: rgba(255, 107, 74, 0.15);
+  --accent-glow: rgba(255, 107, 74, 0.35);
+}
+
+[data-accent="cyan"] {
+  --accent: #38bdf8;
+  --accent-secondary: #818cf8;
+  --accent-soft: rgba(56, 189, 248, 0.15);
+  --accent-glow: rgba(56, 189, 248, 0.35);
 }
 
 @theme inline {
   --color-background: var(--bg-canvas);
   --color-foreground: var(--text-primary);
-  --font-serif: var(--font-instrument-serif);
-  --font-sans: var(--font-space-grotesk);
-  --font-mono: var(--font-ibm-plex-mono);
+  --font-display: var(--font-bricolage);
+  --font-sans: var(--font-jakarta);
+  --font-mono: var(--font-jetbrains-mono);
 }
 
 html {
@@ -44,34 +45,38 @@ html {
 }
 
 body {
-  background-color: var(--bg-canvas);
+  background-color: transparent;
   color: var(--text-primary);
-  font-family: var(--font-space-grotesk), system-ui, sans-serif;
+  font-family: var(--font-jakarta), system-ui, sans-serif;
   overflow-x: hidden;
 }
 
-.font-editorial {
-  font-family: var(--font-instrument-serif), Georgia, serif;
+.font-display {
+  font-family: var(--font-bricolage), var(--font-jakarta), sans-serif;
 }
 
 .font-mono-num {
-  font-family: var(--font-ibm-plex-mono), monospace;
+  font-family: var(--font-jetbrains-mono), monospace;
   font-variant-numeric: tabular-nums;
 }
 
-/* Sharp architectural panel — translucent so 3D terrain remains crisp behind it */
-.press-panel {
-  background: var(--bg-panel);
-  border: 1px solid var(--border-hairline);
+/* Translucent surfaces so the z-0 Three.js 3D wave terrain glows cleanly behind */
+.surface-card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: 1rem;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
 }
 
-.press-panel-hover {
-  transition: border-color 0.25s ease, background-color 0.25s ease, transform 0.25s ease;
+.surface-card-hover {
+  transition: border-color 0.25s ease, background-color 0.25s ease, transform 0.25s ease, box-shadow 0.25s ease;
 }
 
-.press-panel-hover:hover {
-  border-color: var(--accent);
+.surface-card-hover:hover {
+  border-color: var(--border-strong);
   background: var(--bg-elevated);
+  box-shadow: 0 12px 32px -12px rgba(0, 0, 0, 0.6);
 }
 
 /* Vinyl disc peeking behind album sleeve on hover */
@@ -80,7 +85,7 @@ body {
 }
 
 .group:hover .vinyl-disc-peek {
-  transform: translateX(26%) rotate(38deg);
+  transform: translateX(24%) rotate(38deg);
 }
 
 @keyframes slowSpin {
@@ -98,7 +103,7 @@ body {
 
 @keyframes eqPulse {
   0%, 100% {
-    transform: scaleY(0.35);
+    transform: scaleY(0.3);
   }
   50% {
     transform: scaleY(1);
@@ -107,7 +112,7 @@ body {
 
 .eq-bar {
   transform-origin: bottom;
-  animation: eqPulse 0.9s ease-in-out infinite;
+  animation: eqPulse 0.85s ease-in-out infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -128,10 +133,11 @@ body {
   height: 7px;
 }
 ::-webkit-scrollbar-track {
-  background: #0b0b0d;
+  background: #06080c;
 }
 ::-webkit-scrollbar-thumb {
   background: rgba(255, 255, 255, 0.16);
+  border-radius: 999px;
 }
 ::-webkit-scrollbar-thumb:hover {
   background: var(--accent);

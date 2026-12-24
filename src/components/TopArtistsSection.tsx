@@ -19,13 +19,13 @@ export function TopArtistsSection({ artists }: TopArtistsSectionProps) {
 
   return (
     <section id="artists" aria-labelledby="artists-heading" className="space-y-6">
-      <div className="flex flex-wrap items-end justify-between gap-3 border-b border-white/15 pb-4">
+      <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <span className="font-mono-num text-[11px] font-semibold uppercase tracking-[0.2em] text-[var(--accent)]">
-            01 / Artist Podium
+          <span className="font-mono-num text-xs font-semibold uppercase tracking-widest text-[var(--accent)]">
+            01 • Artists
           </span>
-          <h2 id="artists-heading" className="font-editorial text-4xl sm:text-5xl tracking-tight text-white">
-            Heavy Rotation <span className="italic text-[var(--text-secondary)]">Voices</span>
+          <h2 id="artists-heading" className="font-display text-3xl font-bold tracking-tight text-white">
+            Top Artists
           </h2>
         </div>
 
@@ -33,15 +33,15 @@ export function TopArtistsSection({ artists }: TopArtistsSectionProps) {
           <button
             type="button"
             onClick={() => setExpanded((v) => !v)}
-            className="inline-flex items-center gap-1.5 border border-white/20 bg-black/50 px-4 py-2 font-mono-num text-xs font-medium text-white hover:border-[var(--accent)] hover:text-[var(--accent)] transition cursor-pointer"
+            className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/[0.04] px-4 py-1.5 text-xs font-medium text-[var(--text-secondary)] hover:border-white/30 hover:text-white transition cursor-pointer"
           >
             {expanded ? (
               <>
-                Collapse <ChevronUp className="h-3.5 w-3.5" />
+                Show Top 11 <ChevronUp className="h-3.5 w-3.5" />
               </>
             ) : (
               <>
-                Show All {artists.length} <ChevronDown className="h-3.5 w-3.5" />
+                View All ({artists.length}) <ChevronDown className="h-3.5 w-3.5" />
               </>
             )}
           </button>
@@ -54,19 +54,19 @@ export function TopArtistsSection({ artists }: TopArtistsSectionProps) {
           message="This user either has private top artists or no listening data for the selected time window."
         />
       ) : (
-        <div className="space-y-6">
-          {/* Top 3 Swaying Podium */}
+        <div className="space-y-5">
+          {/* Top 3 Swaying Podium Cards */}
           <div className="grid grid-cols-1 gap-5 md:grid-cols-3">
             {podium.map((item) => (
               <Link
                 key={`podium-${item.position}-${item.artist.id}`}
                 href={`/artists/${item.artist.id}`}
                 data-sway
-                className="press-panel press-panel-hover group relative flex flex-col justify-between gap-5 p-6"
+                className="surface-card surface-card-hover group flex flex-col justify-between gap-5 p-5"
               >
                 <div className="flex items-start justify-between">
-                  <span className="font-editorial text-6xl leading-none text-[var(--accent)]">
-                    {String(item.position).padStart(2, "0")}
+                  <span className="font-display text-4xl font-extrabold text-[var(--accent)]">
+                    #{item.position}
                   </span>
                   <IndicatorBadge indicator={item.indicator} />
                 </div>
@@ -75,17 +75,19 @@ export function TopArtistsSection({ artists }: TopArtistsSectionProps) {
                   <Artwork
                     src={item.artist.image}
                     alt={item.artist.name}
-                    size={88}
+                    size={84}
                     rounded="full"
                     className="transition-transform duration-500 group-hover:scale-105"
                   />
                   <div className="min-w-0 flex-1">
-                    <h3 className="truncate text-xl font-bold text-white group-hover:text-[var(--accent)] transition">
+                    <h3 className="truncate text-lg font-bold text-white group-hover:text-[var(--accent)] transition">
                       {item.artist.name}
                     </h3>
-                    <div className="mt-1 flex items-center gap-1.5 font-mono-num text-xs text-[var(--text-secondary)]">
+                    <div className="mt-1 flex items-center gap-1.5 text-xs text-[var(--text-secondary)]">
                       <Users className="h-3.5 w-3.5 text-[var(--text-muted)]" aria-hidden="true" />
-                      {formatCompactNumber(item.artist.followers)} followers
+                      <span className="font-mono-num">
+                        {formatCompactNumber(item.artist.followers)} followers
+                      </span>
                     </div>
                     {item.streams != null && (
                       <div className="mt-1 font-mono-num text-xs text-[var(--accent)]">
@@ -95,12 +97,12 @@ export function TopArtistsSection({ artists }: TopArtistsSectionProps) {
                   </div>
                 </div>
 
-                <div className="flex items-center justify-between gap-3 border-t border-white/10 pt-3">
+                <div className="flex items-center justify-between gap-2 border-t border-white/10 pt-3">
                   <div className="flex flex-wrap gap-1.5">
                     {(item.artist.genres ?? []).slice(0, 2).map((genre) => (
                       <span
                         key={genre}
-                        className="border border-white/10 bg-white/5 px-2 py-0.5 font-mono-num text-[10px] uppercase tracking-wider text-[var(--text-secondary)]"
+                        className="rounded-full bg-white/[0.06] px-2.5 py-0.5 text-[10px] font-medium capitalize text-[var(--text-secondary)]"
                       >
                         {genre}
                       </span>
@@ -112,7 +114,7 @@ export function TopArtistsSection({ artists }: TopArtistsSectionProps) {
             ))}
           </div>
 
-          {/* Remaining Ranked Artists Contact Sheet */}
+          {/* Remaining Ranked Artists */}
           {rest.length > 0 && (
             <div
               data-stagger-group="artists"
@@ -123,15 +125,15 @@ export function TopArtistsSection({ artists }: TopArtistsSectionProps) {
                   key={`${item.position}-${item.artist.id}`}
                   href={`/artists/${item.artist.id}`}
                   data-stagger-item
-                  className="press-panel press-panel-hover group flex items-center gap-3.5 p-3.5"
+                  className="surface-card surface-card-hover group flex items-center gap-3.5 p-3.5"
                 >
                   <span className="font-mono-num w-6 shrink-0 text-xs font-semibold text-[var(--text-muted)]">
-                    {String(item.position).padStart(2, "0")}
+                    #{item.position}
                   </span>
                   <Artwork
                     src={item.artist.image}
                     alt={item.artist.name}
-                    size={48}
+                    size={46}
                     rounded="full"
                   />
                   <div className="min-w-0 flex-1">

@@ -9,10 +9,10 @@ interface AmbientCanvasProps {
   accent: AccentTheme;
 }
 
-const ACCENT_HEX: Record<AccentTheme, number> = {
-  lime: 0xc8ff00,
-  emerald: 0x1ed760,
-  vermilion: 0xff5733,
+const ACCENT_HEX: Record<AccentTheme, { primary: number; secondary: number }> = {
+  emerald: { primary: 0x1ed760, secondary: 0x38bdf8 },
+  coral: { primary: 0xff6b4a, secondary: 0xfbbf24 },
+  cyan: { primary: 0x38bdf8, secondary: 0x818cf8 },
 };
 
 export function AmbientCanvas({ enabled, accent }: AmbientCanvasProps) {
@@ -26,15 +26,15 @@ export function AmbientCanvas({ enabled, accent }: AmbientCanvasProps) {
     if (prefersReduced) return;
 
     const scene = new THREE.Scene();
-    scene.fog = new THREE.FogExp2(0x0b0b0d, 0.045);
+    scene.fog = new THREE.FogExp2(0x06080c, 0.032);
 
     const camera = new THREE.PerspectiveCamera(
-      52,
+      55,
       window.innerWidth / window.innerHeight,
       0.1,
       100,
     );
-    camera.position.set(0, 3.2, 11);
+    camera.position.set(0, 2.8, 10.5);
 
     let renderer: THREE.WebGLRenderer;
     try {
@@ -48,53 +48,52 @@ export function AmbientCanvas({ enabled, accent }: AmbientCanvasProps) {
     renderer.setClearColor(0x000000, 0);
     container.appendChild(renderer.domElement);
 
-    const accentColor = ACCENT_HEX[accent];
+    const palette = ACCENT_HEX[accent];
 
-    // 1. Sweeping 3D Acoustic Wireframe Terrain
-    const terrainGeo = new THREE.PlaneGeometry(32, 22, 48, 32);
-    terrainGeo.rotateX(-Math.PI * 0.44);
-    const basePos = terrainGeo.attributes.position.array.slice() as Float32Array;
+    // 1. Acoustic 3D Wave Ribbon Mesh (high-visibility wireframe + glowing crest points)
+    const waveGeo = new THREE.PlaneGeometry(34, 22, 52, 34);
+    waveGeo.rotateX(-Math.PI * 0.42);
+    const basePos = waveGeo.attributes.position.array.slice() as Float32Array;
 
     const wireMat = new THREE.MeshBasicMaterial({
-      color: accentColor,
+      color: palette.primary,
       wireframe: true,
       transparent: true,
-      opacity: 0.22,
+      opacity: 0.24,
     });
-    const terrainMesh = new THREE.Mesh(terrainGeo, wireMat);
-    terrainMesh.position.set(0, -2.1, -1.5);
-    scene.add(terrainMesh);
+    const waveMesh = new THREE.Mesh(waveGeo, wireMat);
+    waveMesh.position.set(0, -1.6, -2);
+    scene.add(waveMesh);
 
-    // 2. Luminous crest particles riding the terrain vertices
-    const pointsMat = new THREE.PointsMaterial({
-      color: accentColor,
-      size: 0.09,
+    const crestMat = new THREE.PointsMaterial({
+      color: palette.secondary,
+      size: 0.095,
       transparent: true,
-      opacity: 0.72,
+      opacity: 0.8,
       blending: THREE.AdditiveBlending,
     });
-    const terrainPoints = new THREE.Points(terrainGeo, pointsMat);
-    terrainPoints.position.copy(terrainMesh.position);
-    scene.add(terrainPoints);
+    const crestPoints = new THREE.Points(waveGeo, crestMat);
+    crestPoints.position.copy(waveMesh.position);
+    scene.add(crestPoints);
 
-    // 3. Elevated orbital resonance arcs
-    const arcGroup = new THREE.Group();
-    const arcMeshes: THREE.Mesh[] = [];
-    [4.6, 6.2].forEach((radius, idx) => {
-      const torusGeo = new THREE.TorusGeometry(radius, 0.018, 12, 120);
-      const torusMat = new THREE.MeshBasicMaterial({
-        color: idx === 0 ? accentColor : 0xf2efe9,
+    // 2. Floating Atmospheric Sound-Halo Rings
+    const haloGroup = new THREE.Group();
+    const halos: THREE.Mesh[] = [];
+    [3.8, 5.4, 7.1].forEach((radius, idx) => {
+      const ringGeo = new THREE.TorusGeometry(radius, 0.022, 12, 110);
+      const ringMat = new THREE.MeshBasicMaterial({
+        color: idx % 2 === 0 ? palette.primary : palette.secondary,
         transparent: true,
-        opacity: idx === 0 ? 0.34 : 0.16,
+        opacity: 0.28 - idx * 0.05,
       });
-      const torus = new THREE.Mesh(torusGeo, torusMat);
-      torus.rotation.x = Math.PI * 0.35 + idx * 0.22;
-      torus.rotation.y = idx * 0.4;
-      arcGroup.add(torus);
-      arcMeshes.push(torus);
+      const ring = new THREE.Mesh(ringGeo, ringMat);
+      ring.rotation.x = Math.PI * 0.36 + idx * 0.2;
+      ring.rotation.y = idx * 0.35;
+      haloGroup.add(ring);
+      halos.push(ring);
     });
-    arcGroup.position.set(0, 1.4, -5.5);
-    scene.add(arcGroup);
+    haloGroup.position.set(2.5, 1.8, -5.5);
+    scene.add(haloGroup);
 
     const pointer = { x: 0, y: 0, tx: 0, ty: 0 };
     const onPointerMove = (e: PointerEvent) => {
@@ -125,24 +124,24 @@ export function AmbientCanvas({ enabled, accent }: AmbientCanvasProps) {
       pointer.x += (pointer.tx - pointer.x) * 0.05;
       pointer.y += (pointer.ty - pointer.y) * 0.05;
 
-      const posAttr = terrainGeo.getAttribute("position") as THREE.BufferAttribute;
+      const posAttr = waveGeo.getAttribute("position") as THREE.BufferAttribute;
       const arr = posAttr.array as Float32Array;
       for (let i = 0; i < arr.length; i += 3) {
         const bx = basePos[i];
         const bz = basePos[i + 2];
-        const wave =
-          Math.sin(bx * 0.38 + elapsed * 1.25) * 0.65 +
-          Math.cos(bz * 0.45 + elapsed * 0.95) * 0.45;
-        arr[i + 1] = basePos[i + 1] + wave;
+        const h =
+          Math.sin(bx * 0.35 + elapsed * 1.3) * 0.75 +
+          Math.cos(bz * 0.45 + elapsed * 0.95) * 0.5;
+        arr[i + 1] = basePos[i + 1] + h;
       }
       posAttr.needsUpdate = true;
 
-      arcGroup.rotation.z = elapsed * 0.09 + pointer.x * 0.2;
-      arcGroup.rotation.x = Math.sin(elapsed * 0.35) * 0.14 - pointer.y * 0.2;
+      haloGroup.rotation.z = elapsed * 0.1 + pointer.x * 0.25;
+      haloGroup.rotation.x = Math.sin(elapsed * 0.4) * 0.15 - pointer.y * 0.2;
 
       camera.position.x = pointer.x * 1.1;
-      camera.position.y = 3.2 - pointer.y * 0.7;
-      camera.lookAt(0, -0.5, -2);
+      camera.position.y = 2.8 - pointer.y * 0.75;
+      camera.lookAt(0, -0.3, -2);
 
       renderer.render(scene, camera);
     });
@@ -151,10 +150,10 @@ export function AmbientCanvas({ enabled, accent }: AmbientCanvasProps) {
       renderer.setAnimationLoop(null);
       window.removeEventListener("pointermove", onPointerMove);
       window.removeEventListener("resize", onResize);
-      terrainGeo.dispose();
+      waveGeo.dispose();
       wireMat.dispose();
-      pointsMat.dispose();
-      arcMeshes.forEach((m) => {
+      crestMat.dispose();
+      halos.forEach((m) => {
         m.geometry.dispose();
         (m.material as THREE.Material).dispose();
       });
@@ -169,7 +168,7 @@ export function AmbientCanvas({ enabled, accent }: AmbientCanvasProps) {
     return (
       <div
         aria-hidden="true"
-        className="pointer-events-none fixed inset-0 -z-10 bg-[radial-gradient(ellipse_at_top_right,var(--accent-soft),transparent_55%)]"
+        className="pointer-events-none fixed inset-0 z-0 bg-[radial-gradient(ellipse_at_top_right,var(--accent-soft),transparent_60%)]"
       />
     );
   }
@@ -178,7 +177,7 @@ export function AmbientCanvas({ enabled, accent }: AmbientCanvasProps) {
     <div
       ref={containerRef}
       aria-hidden="true"
-      className="pointer-events-none fixed inset-0 -z-10 overflow-hidden"
+      className="pointer-events-none fixed inset-0 z-0 overflow-hidden"
     />
   );
 }

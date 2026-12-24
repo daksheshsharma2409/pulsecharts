@@ -89,7 +89,7 @@ export default async function ArtistDetailPage({
       </div>
 
       {/* Hero Header */}
-      <section className="press-panel relative overflow-hidden p-6 sm:p-10">
+      <section className="surface-card relative overflow-hidden p-6 sm:p-10">
         <div className="relative z-10 flex flex-col gap-6 sm:flex-row sm:items-center">
           <Artwork
             src={artist.image}
@@ -103,7 +103,7 @@ export default async function ArtistDetailPage({
             <span className="font-mono-num text-[11px] font-semibold uppercase tracking-[0.2em] text-[var(--accent)]">
               Artist Dossier
             </span>
-            <h1 className="font-editorial text-4xl sm:text-6xl tracking-tight text-white">
+            <h1 className="font-display text-3xl sm:text-5xl font-bold tracking-tight text-white">
               {artist.name}
             </h1>
 
@@ -139,17 +139,17 @@ export default async function ArtistDetailPage({
       <section aria-labelledby="artist-tracks-heading" className="space-y-4">
         <div className="flex items-center gap-2">
           <Music2 className="h-5 w-5 text-[var(--accent)]" aria-hidden="true" />
-          <h2 id="artist-tracks-heading" className="font-editorial text-3xl text-white">
+          <h2 id="artist-tracks-heading" className="font-display text-2xl font-bold text-white">
             Popular <span className="italic text-[var(--text-secondary)]">Tracks</span>
           </h2>
         </div>
 
         {tracks.length === 0 ? (
-          <p className="press-panel p-6 text-sm text-[var(--text-secondary)]">
+          <p className="surface-card p-6 text-sm text-[var(--text-secondary)]">
             No catalog tracks returned for this artist.
           </p>
         ) : (
-          <div className="press-panel divide-y divide-white/10 overflow-hidden">
+          <div className="surface-card divide-y divide-white/10 overflow-hidden">
             {tracks.slice(0, 15).map((track, idx) => (
               <Link
                 key={`${track.id}-${idx}`}
@@ -186,13 +186,13 @@ export default async function ArtistDetailPage({
       <section aria-labelledby="artist-albums-heading" className="space-y-4">
         <div className="flex items-center gap-2">
           <Disc3 className="h-5 w-5 text-[var(--accent)]" aria-hidden="true" />
-          <h2 id="artist-albums-heading" className="font-editorial text-3xl text-white">
+          <h2 id="artist-albums-heading" className="font-display text-2xl font-bold text-white">
             Discography <span className="italic text-[var(--text-secondary)]">Highlights</span>
           </h2>
         </div>
 
         {albums.length === 0 ? (
-          <p className="press-panel p-6 text-sm text-[var(--text-secondary)]">
+          <p className="surface-card p-6 text-sm text-[var(--text-secondary)]">
             No albums returned for this artist.
           </p>
         ) : (
@@ -201,7 +201,7 @@ export default async function ArtistDetailPage({
               <Link
                 key={`${album.id}-${idx}`}
                 href={`/albums/${album.id}`}
-                className="press-panel press-panel-hover flex flex-col gap-2.5 p-3"
+                className="surface-card surface-card-hover flex flex-col gap-2.5 p-3"
               >
                 <Artwork
                   src={album.image}

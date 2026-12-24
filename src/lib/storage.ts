@@ -1,6 +1,6 @@
 import type { StatsRange } from "@/types/statsfm";
 
-export type AccentTheme = "lime" | "emerald" | "vermilion";
+export type AccentTheme = "emerald" | "coral" | "cyan";
 
 export interface AppSettings {
   userId: string;
@@ -19,7 +19,7 @@ export const STORAGE_KEYS = {
 export const DEFAULT_SETTINGS: AppSettings = {
   userId: "",
   defaultRange: "weeks",
-  accentTheme: "lime",
+  accentTheme: "emerald",
   enable3D: true,
   enableMotion: true,
   showExplicitBadges: true,
@@ -30,7 +30,7 @@ let cachedSnapshot: AppSettings = DEFAULT_SETTINGS;
 const listeners = new Set<() => void>();
 
 function normalizeAccent(value: unknown): AccentTheme {
-  if (value === "lime" || value === "emerald" || value === "vermilion") {
+  if (value === "emerald" || value === "coral" || value === "cyan") {
     return value;
   }
   return DEFAULT_SETTINGS.accentTheme;

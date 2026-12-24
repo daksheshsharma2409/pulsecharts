@@ -87,7 +87,7 @@ export default async function AlbumDetailPage({
         )}
       </div>
 
-      <section className="press-panel relative overflow-hidden p-6 sm:p-10">
+      <section className="surface-card relative overflow-hidden p-6 sm:p-10">
         <div className="relative z-10 flex flex-col gap-6 sm:flex-row sm:items-center">
           <Artwork
             src={album.image}
@@ -101,7 +101,7 @@ export default async function AlbumDetailPage({
             <span className="font-mono-num text-[11px] font-semibold uppercase tracking-[0.2em] text-[var(--accent)]">
               {album.type ?? "Album"} Dossier
             </span>
-            <h1 className="font-editorial text-4xl sm:text-5xl tracking-tight text-white">
+            <h1 className="font-display text-3xl sm:text-4xl font-bold tracking-tight text-white">
               {album.name}
             </h1>
 
@@ -142,16 +142,16 @@ export default async function AlbumDetailPage({
       </section>
 
       <section aria-labelledby="album-tracks-heading" className="space-y-4">
-        <h2 id="album-tracks-heading" className="font-editorial text-3xl text-white">
+        <h2 id="album-tracks-heading" className="font-display text-2xl font-bold text-white">
           Tracklist
         </h2>
 
         {tracks.length === 0 ? (
-          <p className="press-panel p-6 text-sm text-[var(--text-secondary)]">
+          <p className="surface-card p-6 text-sm text-[var(--text-secondary)]">
             No tracks returned for this album.
           </p>
         ) : (
-          <div className="press-panel divide-y divide-white/10 overflow-hidden">
+          <div className="surface-card divide-y divide-white/10 overflow-hidden">
             {tracks.map((track, idx) => (
               <Link
                 key={`${track.id}-${idx}`}

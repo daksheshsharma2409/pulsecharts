@@ -18,12 +18,12 @@ export function TopGenresSection({ genres }: TopGenresSectionProps) {
 
   return (
     <section id="genres" aria-labelledby="genres-heading" className="space-y-6">
-      <div className="border-b border-white/15 pb-4">
-        <span className="font-mono-num text-[11px] font-semibold uppercase tracking-[0.2em] text-[var(--accent)]">
-          04 / Frequency Spectrum
+      <div>
+        <span className="font-mono-num text-xs font-semibold uppercase tracking-widest text-[var(--accent)]">
+          04 • Spectrum
         </span>
-        <h2 id="genres-heading" className="font-editorial text-4xl sm:text-5xl tracking-tight text-white">
-          Genre <span className="italic text-[var(--text-secondary)]">Signatures</span>
+        <h2 id="genres-heading" className="font-display text-3xl font-bold tracking-tight text-white">
+          Top Genres
         </h2>
       </div>
 
@@ -35,7 +35,7 @@ export function TopGenresSection({ genres }: TopGenresSectionProps) {
       ) : (
         <div
           data-stagger-group="genres"
-          className="grid grid-cols-1 gap-3 md:grid-cols-2"
+          className="grid grid-cols-1 gap-3.5 md:grid-cols-2"
         >
           {topGenres.map((item) => {
             const count = item.artistCount ?? item.previewArtists?.length ?? 0;
@@ -45,12 +45,12 @@ export function TopGenresSection({ genres }: TopGenresSectionProps) {
               <div
                 key={`${item.position}-${item.genre.tag}`}
                 data-stagger-item
-                className="press-panel flex flex-col gap-3 p-4"
+                className="surface-card flex flex-col gap-3 p-4"
               >
                 <div className="flex items-center justify-between gap-3">
-                  <div className="flex items-center gap-3 min-w-0">
+                  <div className="flex items-center gap-2.5 min-w-0">
                     <span className="font-mono-num text-xs font-bold text-[var(--accent)]">
-                      {String(item.position).padStart(2, "0")}
+                      #{item.position}
                     </span>
                     <span className="truncate text-base font-bold capitalize text-white">
                       {item.genre.tag}
@@ -64,15 +64,15 @@ export function TopGenresSection({ genres }: TopGenresSectionProps) {
                   </div>
                 </div>
 
-                <div className="h-2 w-full overflow-hidden bg-white/10">
+                <div className="h-1.5 w-full overflow-hidden rounded-full bg-white/10">
                   <div
-                    className="h-full bg-[var(--accent)] transition-all duration-700"
+                    className="h-full rounded-full bg-gradient-to-r from-[var(--accent)] to-[var(--accent-secondary)] transition-all duration-700"
                     style={{ width: `${widthPct}%` }}
                   />
                 </div>
 
                 {item.previewArtists && item.previewArtists.length > 0 && (
-                  <div className="flex items-center gap-2.5 pt-1">
+                  <div className="flex items-center gap-2.5 pt-0.5">
                     <div className="flex -space-x-2">
                       {item.previewArtists.slice(0, 4).map((pa) => (
                         <Link
@@ -86,7 +86,7 @@ export function TopGenresSection({ genres }: TopGenresSectionProps) {
                             alt={pa.artist.name}
                             size={28}
                             rounded="full"
-                            className="ring-2 ring-[#0b0b0d]"
+                            className="ring-2 ring-[#06080c]"
                           />
                         </Link>
                       ))}
