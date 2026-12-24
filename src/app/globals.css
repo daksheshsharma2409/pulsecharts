@@ -1,39 +1,40 @@
 @import "tailwindcss";
 
 :root {
-  --bg-canvas: #06080c;
-  --bg-surface: rgba(12, 16, 24, 0.62);
-  --bg-elevated: rgba(20, 26, 38, 0.8);
-  --border-subtle: rgba(255, 255, 255, 0.09);
-  --border-strong: rgba(255, 255, 255, 0.22);
-  --text-primary: #f7f9fc;
-  --text-secondary: #a1abbe;
-  --text-muted: #687387;
+  --bg-canvas: #090a0f;
+  --bg-card: #11131a;
+  --bg-card-hover: #181b24;
+  --bg-well: #0c0e14;
+  --border-subtle: rgba(255, 255, 255, 0.08);
+  --border-hover: rgba(255, 255, 255, 0.18);
+  --text-primary: #f4f5f7;
+  --text-secondary: #9ca3af;
+  --text-muted: #6b7280;
   --accent: #1ed760;
-  --accent-secondary: #38bdf8;
-  --accent-soft: rgba(30, 215, 96, 0.14);
-  --accent-glow: rgba(30, 215, 96, 0.35);
-  --gold: #fbbf24;
+  --accent-secondary: #2dd4bf;
+  --accent-soft: rgba(30, 215, 96, 0.12);
+  --accent-glow: rgba(30, 215, 96, 0.28);
+  --gold: #f59e0b;
 }
 
-[data-accent="coral"] {
-  --accent: #ff6b4a;
-  --accent-secondary: #fbbf24;
-  --accent-soft: rgba(255, 107, 74, 0.15);
-  --accent-glow: rgba(255, 107, 74, 0.35);
+[data-accent="amber"] {
+  --accent: #f59e0b;
+  --accent-secondary: #fb7185;
+  --accent-soft: rgba(245, 158, 11, 0.13);
+  --accent-glow: rgba(245, 158, 11, 0.28);
 }
 
-[data-accent="cyan"] {
+[data-accent="sky"] {
   --accent: #38bdf8;
   --accent-secondary: #818cf8;
-  --accent-soft: rgba(56, 189, 248, 0.15);
-  --accent-glow: rgba(56, 189, 248, 0.35);
+  --accent-soft: rgba(56, 189, 248, 0.13);
+  --accent-glow: rgba(56, 189, 248, 0.28);
 }
 
 @theme inline {
   --color-background: var(--bg-canvas);
   --color-foreground: var(--text-primary);
-  --font-display: var(--font-bricolage);
+  --font-display: var(--font-outfit);
   --font-sans: var(--font-jakarta);
   --font-mono: var(--font-jetbrains-mono);
 }
@@ -45,14 +46,14 @@ html {
 }
 
 body {
-  background-color: transparent;
+  background-color: var(--bg-canvas);
   color: var(--text-primary);
   font-family: var(--font-jakarta), system-ui, sans-serif;
-  overflow-x: hidden;
+  overflow-x: clip;
 }
 
 .font-display {
-  font-family: var(--font-bricolage), var(--font-jakarta), sans-serif;
+  font-family: var(--font-outfit), var(--font-jakarta), sans-serif;
 }
 
 .font-mono-num {
@@ -60,23 +61,20 @@ body {
   font-variant-numeric: tabular-nums;
 }
 
-/* Translucent surfaces so the z-0 Three.js 3D wave terrain glows cleanly behind */
-.surface-card {
-  background: var(--bg-surface);
+/* Crisp, solid studio cards — high contrast, zero background clutter */
+.studio-card {
+  background-color: var(--bg-card);
   border: 1px solid var(--border-subtle);
   border-radius: 1rem;
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
 }
 
-.surface-card-hover {
-  transition: border-color 0.25s ease, background-color 0.25s ease, transform 0.25s ease, box-shadow 0.25s ease;
+.studio-card-hover {
+  transition: border-color 0.22s ease, background-color 0.22s ease, transform 0.22s ease;
 }
 
-.surface-card-hover:hover {
-  border-color: var(--border-strong);
-  background: var(--bg-elevated);
-  box-shadow: 0 12px 32px -12px rgba(0, 0, 0, 0.6);
+.studio-card-hover:hover {
+  border-color: var(--border-hover);
+  background-color: var(--bg-card-hover);
 }
 
 /* Vinyl disc peeking behind album sleeve on hover */
@@ -85,7 +83,7 @@ body {
 }
 
 .group:hover .vinyl-disc-peek {
-  transform: translateX(24%) rotate(38deg);
+  transform: translateX(22%) rotate(35deg);
 }
 
 @keyframes slowSpin {
@@ -133,10 +131,10 @@ body {
   height: 7px;
 }
 ::-webkit-scrollbar-track {
-  background: #06080c;
+  background: var(--bg-canvas);
 }
 ::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.14);
   border-radius: 999px;
 }
 ::-webkit-scrollbar-thumb:hover {

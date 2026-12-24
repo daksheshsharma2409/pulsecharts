@@ -89,7 +89,7 @@ export default async function ArtistDetailPage({
       </div>
 
       {/* Hero Header */}
-      <section className="surface-card relative overflow-hidden p-6 sm:p-10">
+      <section className="studio-card relative overflow-hidden p-6 sm:p-10">
         <div className="relative z-10 flex flex-col gap-6 sm:flex-row sm:items-center">
           <Artwork
             src={artist.image}
@@ -145,11 +145,11 @@ export default async function ArtistDetailPage({
         </div>
 
         {tracks.length === 0 ? (
-          <p className="surface-card p-6 text-sm text-[var(--text-secondary)]">
+          <p className="studio-card p-6 text-sm text-[var(--text-secondary)]">
             No catalog tracks returned for this artist.
           </p>
         ) : (
-          <div className="surface-card divide-y divide-white/10 overflow-hidden">
+          <div className="studio-card divide-y divide-white/10 overflow-hidden">
             {tracks.slice(0, 15).map((track, idx) => (
               <Link
                 key={`${track.id}-${idx}`}
@@ -192,7 +192,7 @@ export default async function ArtistDetailPage({
         </div>
 
         {albums.length === 0 ? (
-          <p className="surface-card p-6 text-sm text-[var(--text-secondary)]">
+          <p className="studio-card p-6 text-sm text-[var(--text-secondary)]">
             No albums returned for this artist.
           </p>
         ) : (
@@ -201,7 +201,7 @@ export default async function ArtistDetailPage({
               <Link
                 key={`${album.id}-${idx}`}
                 href={`/albums/${album.id}`}
-                className="surface-card surface-card-hover flex flex-col gap-2.5 p-3"
+                className="studio-card studio-card-hover flex flex-col gap-2.5 p-3"
               >
                 <Artwork
                   src={album.image}

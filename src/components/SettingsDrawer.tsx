@@ -18,9 +18,9 @@ interface SettingsDrawerProps {
 }
 
 const ACCENTS: Array<{ id: AccentTheme; label: string; swatch: string }> = [
-  { id: "emerald", label: "Spotify Green", swatch: "#1ed760" },
-  { id: "coral", label: "Sunset Coral", swatch: "#ff6b4a" },
-  { id: "cyan", label: "Electric Cyan", swatch: "#38bdf8" },
+  { id: "mint", label: "Spotify Mint", swatch: "#1ed760" },
+  { id: "amber", label: "Warm Amber", swatch: "#f59e0b" },
+  { id: "sky", label: "Sky Indigo", swatch: "#38bdf8" },
 ];
 
 export function SettingsDrawer({
@@ -164,9 +164,9 @@ export function SettingsDrawer({
 
               <label className="flex items-center justify-between gap-3 rounded-xl border border-white/10 bg-black/30 px-3.5 py-2.5 cursor-pointer">
                 <div>
-                  <div className="text-sm font-medium">3D Wave &amp; Turntable</div>
+                  <div className="text-sm font-medium">3D GLSL Shader Orb</div>
                   <div className="text-[11px] text-[var(--text-muted)]">
-                    Three.js 3D wave terrain &amp; vinyl stage
+                    Three.js interactive acoustic shader stage
                   </div>
                 </div>
                 <input

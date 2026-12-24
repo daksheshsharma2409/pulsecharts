@@ -17,13 +17,13 @@ export function TopAlbumsSection({ albums }: TopAlbumsSectionProps) {
   const visible = expanded ? albums : albums.slice(0, 8);
 
   return (
-    <section id="albums" aria-labelledby="albums-heading" className="space-y-6">
+    <section id="albums" aria-labelledby="albums-heading" className="space-y-5">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <span className="font-mono-num text-xs font-semibold uppercase tracking-widest text-[var(--accent)]">
-            03 • Records
+          <span className="font-mono-num text-[11px] font-semibold uppercase tracking-widest text-[var(--accent)]">
+            04 • Records
           </span>
-          <h2 id="albums-heading" className="font-display text-3xl font-bold tracking-tight text-white">
+          <h2 id="albums-heading" className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-white">
             Top Albums
           </h2>
         </div>
@@ -32,7 +32,7 @@ export function TopAlbumsSection({ albums }: TopAlbumsSectionProps) {
           <button
             type="button"
             onClick={() => setExpanded((v) => !v)}
-            className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/[0.04] px-4 py-1.5 text-xs font-medium text-[var(--text-secondary)] hover:border-white/30 hover:text-white transition cursor-pointer"
+            className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-[var(--bg-card)] px-4 py-1.5 text-xs font-medium text-[var(--text-secondary)] hover:border-white/30 hover:text-white transition cursor-pointer"
           >
             {expanded ? (
               <>
@@ -55,7 +55,7 @@ export function TopAlbumsSection({ albums }: TopAlbumsSectionProps) {
       ) : (
         <div
           data-stagger-group="albums"
-          className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4"
+          className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4"
         >
           {visible.map((item) => {
             const listen = formatListeningTime(item.playedMs);
@@ -64,7 +64,7 @@ export function TopAlbumsSection({ albums }: TopAlbumsSectionProps) {
                 key={`${item.position}-${item.album.id}`}
                 href={`/albums/${item.album.id}`}
                 data-stagger-item
-                className="surface-card surface-card-hover group flex flex-col gap-3.5 p-4"
+                className="studio-card studio-card-hover group flex flex-col gap-3 p-4"
               >
                 <div className="relative pr-5">
                   <div
@@ -77,7 +77,7 @@ export function TopAlbumsSection({ albums }: TopAlbumsSectionProps) {
                       alt={item.album.name}
                       size={220}
                       rounded="lg"
-                      className="w-full h-48"
+                      className="w-full h-44"
                     />
                     <span className="font-mono-num absolute left-2.5 top-2.5 rounded-full border border-white/20 bg-black/75 px-2.5 py-0.5 text-[11px] font-bold text-white backdrop-blur">
                       #{item.position}
@@ -87,7 +87,7 @@ export function TopAlbumsSection({ albums }: TopAlbumsSectionProps) {
 
                 <div className="flex items-start justify-between gap-2">
                   <div className="min-w-0 flex-1">
-                    <h3 className="truncate text-base font-bold text-white group-hover:text-[var(--accent)] transition">
+                    <h3 className="truncate text-sm font-bold text-white group-hover:text-[var(--accent)] transition">
                       {item.album.name}
                     </h3>
                     <p className="mt-0.5 truncate text-xs text-[var(--text-secondary)]">

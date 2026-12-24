@@ -13,23 +13,23 @@ export function runDashboardChoreography(
 
   const cleanups: Array<{ revert?: () => void }> = [];
 
-  // 1. Hero Masthead & Stage Entrance Timeline
+  // 1. Crisp Hero Entrance Timeline
   const heroTargets = root.querySelectorAll("[data-reveal]");
   if (heroTargets.length > 0) {
     const tl = createTimeline({
       defaults: {
-        ease: spring({ bounce: 0.3, duration: 850 }),
+        ease: spring({ bounce: 0.25, duration: 750 }),
       },
     });
     tl.add(heroTargets, {
       opacity: [0, 1],
-      translateY: [40, 0],
-      delay: stagger(90),
+      translateY: [28, 0],
+      delay: stagger(80),
     });
     cleanups.push(tl);
   }
 
-  // 2. Numeric Telemetry Count-Up
+  // 2. Smooth Numeric Telemetry Count-Up
   const counters = root.querySelectorAll<HTMLElement>("[data-countup]");
   counters.forEach((el) => {
     const targetVal = Number(el.dataset.countup ?? "0");
@@ -37,7 +37,7 @@ export function runDashboardChoreography(
     const state = { val: 0 };
     const anim = animate(state, {
       val: targetVal,
-      duration: 1150,
+      duration: 1000,
       ease: "outExpo",
       onUpdate: () => {
         el.textContent = Math.round(state.val).toLocaleString();
@@ -46,14 +46,14 @@ export function runDashboardChoreography(
     cleanups.push(anim);
   });
 
-  // 3. Visible Continuous Staggered Swaying on Podium & Spotlight Cards
+  // 3. Gentle Staggered Floating Sway on Spotlight Artist Cards
   const swayTargets = root.querySelectorAll("[data-sway]");
   if (swayTargets.length > 0) {
     const swayAnim = animate(swayTargets, {
-      translateY: [-8, 8],
-      rotate: [-1.25, 1.25],
-      duration: 3200,
-      delay: stagger(380),
+      translateY: [-6, 6],
+      rotate: [-0.8, 0.8],
+      duration: 3400,
+      delay: stagger(320),
       direction: "alternate",
       loop: true,
       ease: "inOutSine",
@@ -61,34 +61,17 @@ export function runDashboardChoreography(
     cleanups.push(swayAnim);
   }
 
-  // 4. Scroll-Linked Horizontal Marquee Scrub
-  const marquee = root.querySelector<HTMLElement>("[data-scroll-marquee]");
-  if (marquee) {
-    const scrubAnim = animate(marquee, {
-      translateX: [0, -240],
-      ease: "linear",
-      autoplay: onScroll({
-        target: marquee,
-        enter: "bottom top",
-        leave: "top bottom",
-        sync: 0.4,
-      }),
-    });
-    cleanups.push(scrubAnim);
-  }
-
-  // 5. Scroll-Triggered Staggered Section Reveals
+  // 4. Scroll-Triggered Stagger Reveals for Chart Grids & Lists
   const groups = root.querySelectorAll("[data-stagger-group]");
   groups.forEach((group) => {
     const items = group.querySelectorAll("[data-stagger-item]");
     if (items.length === 0) return;
 
     const anim = animate(items, {
-      opacity: [0.15, 1],
-      translateY: [44, 0],
-      scale: [0.95, 1],
-      delay: stagger(55, { start: 40 }),
-      ease: spring({ bounce: 0.28, duration: 820 }),
+      opacity: [0.1, 1],
+      translateY: [32, 0],
+      delay: stagger(45, { start: 30 }),
+      ease: spring({ bounce: 0.22, duration: 750 }),
       autoplay: onScroll({
         target: group as HTMLElement,
         enter: "bottom-=40 top",

@@ -18,13 +18,13 @@ export function TopArtistsSection({ artists }: TopArtistsSectionProps) {
   const rest = expanded ? artists.slice(3) : artists.slice(3, 11);
 
   return (
-    <section id="artists" aria-labelledby="artists-heading" className="space-y-6">
+    <section id="artists" aria-labelledby="artists-heading" className="space-y-5">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <span className="font-mono-num text-xs font-semibold uppercase tracking-widest text-[var(--accent)]">
-            01 • Artists
+          <span className="font-mono-num text-[11px] font-semibold uppercase tracking-widest text-[var(--accent)]">
+            01 • Most Played
           </span>
-          <h2 id="artists-heading" className="font-display text-3xl font-bold tracking-tight text-white">
+          <h2 id="artists-heading" className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-white">
             Top Artists
           </h2>
         </div>
@@ -33,7 +33,7 @@ export function TopArtistsSection({ artists }: TopArtistsSectionProps) {
           <button
             type="button"
             onClick={() => setExpanded((v) => !v)}
-            className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/[0.04] px-4 py-1.5 text-xs font-medium text-[var(--text-secondary)] hover:border-white/30 hover:text-white transition cursor-pointer"
+            className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-[var(--bg-card)] px-4 py-1.5 text-xs font-medium text-[var(--text-secondary)] hover:border-white/30 hover:text-white transition cursor-pointer"
           >
             {expanded ? (
               <>
@@ -54,18 +54,18 @@ export function TopArtistsSection({ artists }: TopArtistsSectionProps) {
           message="This user either has private top artists or no listening data for the selected time window."
         />
       ) : (
-        <div className="space-y-5">
+        <div className="space-y-4">
           {/* Top 3 Swaying Podium Cards */}
-          <div className="grid grid-cols-1 gap-5 md:grid-cols-3">
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
             {podium.map((item) => (
               <Link
                 key={`podium-${item.position}-${item.artist.id}`}
                 href={`/artists/${item.artist.id}`}
                 data-sway
-                className="surface-card surface-card-hover group flex flex-col justify-between gap-5 p-5"
+                className="studio-card studio-card-hover group flex flex-col justify-between gap-4 p-5"
               >
                 <div className="flex items-start justify-between">
-                  <span className="font-display text-4xl font-extrabold text-[var(--accent)]">
+                  <span className="font-display text-3xl font-extrabold text-[var(--accent)]">
                     #{item.position}
                   </span>
                   <IndicatorBadge indicator={item.indicator} />
@@ -75,7 +75,7 @@ export function TopArtistsSection({ artists }: TopArtistsSectionProps) {
                   <Artwork
                     src={item.artist.image}
                     alt={item.artist.name}
-                    size={84}
+                    size={76}
                     rounded="full"
                     className="transition-transform duration-500 group-hover:scale-105"
                   />
@@ -125,7 +125,7 @@ export function TopArtistsSection({ artists }: TopArtistsSectionProps) {
                   key={`${item.position}-${item.artist.id}`}
                   href={`/artists/${item.artist.id}`}
                   data-stagger-item
-                  className="surface-card surface-card-hover group flex items-center gap-3.5 p-3.5"
+                  className="studio-card studio-card-hover group flex items-center gap-3 p-3.5"
                 >
                   <span className="font-mono-num w-6 shrink-0 text-xs font-semibold text-[var(--text-muted)]">
                     #{item.position}
@@ -133,7 +133,7 @@ export function TopArtistsSection({ artists }: TopArtistsSectionProps) {
                   <Artwork
                     src={item.artist.image}
                     alt={item.artist.name}
-                    size={46}
+                    size={44}
                     rounded="full"
                   />
                   <div className="min-w-0 flex-1">

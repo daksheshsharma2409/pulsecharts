@@ -87,7 +87,7 @@ export default async function AlbumDetailPage({
         )}
       </div>
 
-      <section className="surface-card relative overflow-hidden p-6 sm:p-10">
+      <section className="studio-card relative overflow-hidden p-6 sm:p-10">
         <div className="relative z-10 flex flex-col gap-6 sm:flex-row sm:items-center">
           <Artwork
             src={album.image}
@@ -147,11 +147,11 @@ export default async function AlbumDetailPage({
         </h2>
 
         {tracks.length === 0 ? (
-          <p className="surface-card p-6 text-sm text-[var(--text-secondary)]">
+          <p className="studio-card p-6 text-sm text-[var(--text-secondary)]">
             No tracks returned for this album.
           </p>
         ) : (
-          <div className="surface-card divide-y divide-white/10 overflow-hidden">
+          <div className="studio-card divide-y divide-white/10 overflow-hidden">
             {tracks.map((track, idx) => (
               <Link
                 key={`${track.id}-${idx}`}

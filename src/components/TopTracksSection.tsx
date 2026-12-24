@@ -26,13 +26,13 @@ export function TopTracksSection({
   const visible = expanded ? tracks : tracks.slice(0, 10);
 
   return (
-    <section id="tracks" aria-labelledby="tracks-heading" className="space-y-6">
+    <section id="tracks" aria-labelledby="tracks-heading" className="space-y-4">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <span className="font-mono-num text-xs font-semibold uppercase tracking-widest text-[var(--accent)]">
+          <span className="font-mono-num text-[11px] font-semibold uppercase tracking-widest text-[var(--accent)]">
             02 • Rotation
           </span>
-          <h2 id="tracks-heading" className="font-display text-3xl font-bold tracking-tight text-white">
+          <h2 id="tracks-heading" className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-white">
             Top Tracks
           </h2>
         </div>
@@ -41,15 +41,15 @@ export function TopTracksSection({
           <button
             type="button"
             onClick={() => setExpanded((v) => !v)}
-            className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/[0.04] px-4 py-1.5 text-xs font-medium text-[var(--text-secondary)] hover:border-white/30 hover:text-white transition cursor-pointer"
+            className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-[var(--bg-card)] px-3.5 py-1.5 text-xs font-medium text-[var(--text-secondary)] hover:border-white/30 hover:text-white transition cursor-pointer"
           >
             {expanded ? (
               <>
-                Show Top 10 <ChevronUp className="h-3.5 w-3.5" />
+                Top 10 <ChevronUp className="h-3.5 w-3.5" />
               </>
             ) : (
               <>
-                View All ({tracks.length}) <ChevronDown className="h-3.5 w-3.5" />
+                All ({tracks.length}) <ChevronDown className="h-3.5 w-3.5" />
               </>
             )}
           </button>
@@ -64,7 +64,7 @@ export function TopTracksSection({
       ) : (
         <div
           data-stagger-group="tracks"
-          className="surface-card divide-y divide-white/10 overflow-hidden"
+          className="studio-card divide-y divide-white/[0.06] overflow-hidden"
         >
           {visible.map((item) => {
             const album = item.track.albums?.[0];
@@ -77,11 +77,11 @@ export function TopTracksSection({
               <div
                 key={`${item.position}-${item.track.id}`}
                 data-stagger-item
-                className={`group flex items-center gap-3 px-4 py-3.5 transition hover:bg-white/[0.05] sm:gap-4 sm:px-5 ${
+                className={`group flex items-center gap-3 px-4 py-3 transition hover:bg-white/[0.04] ${
                   isPlaying ? "bg-[var(--accent-soft)]" : ""
                 }`}
               >
-                <span className="font-mono-num w-7 shrink-0 text-right text-xs font-semibold text-[var(--text-muted)] group-hover:text-[var(--accent)]">
+                <span className="font-mono-num w-6 shrink-0 text-right text-xs font-semibold text-[var(--text-muted)] group-hover:text-[var(--accent)]">
                   {String(item.position).padStart(2, "0")}
                 </span>
 
@@ -89,8 +89,8 @@ export function TopTracksSection({
                   <Artwork
                     src={album?.image}
                     alt={item.track.name}
-                    size={48}
-                    rounded="lg"
+                    size={44}
+                    rounded="md"
                   />
                 </Link>
 
@@ -98,14 +98,14 @@ export function TopTracksSection({
                   <div className="flex items-center gap-2">
                     <Link
                       href={`/tracks/${item.track.id}`}
-                      className="truncate text-sm sm:text-base font-semibold text-white group-hover:text-[var(--accent)] transition"
+                      className="truncate text-sm font-semibold text-white group-hover:text-[var(--accent)] transition"
                     >
                       {item.track.name}
                     </Link>
                     {showExplicit && item.track.explicit && (
                       <span
                         title="Explicit"
-                        className="shrink-0 rounded bg-white/15 px-1.5 py-0.2 font-mono-num text-[9px] font-bold text-white/85"
+                        className="shrink-0 rounded bg-white/15 px-1.5 font-mono-num text-[9px] font-bold text-white/85"
                       >
                         E
                       </span>
@@ -130,30 +130,19 @@ export function TopTracksSection({
                         {i < item.track.artists.length - 1 ? ", " : ""}
                       </span>
                     ))}
-                    {album && (
-                      <>
-                        <span className="text-[var(--text-muted)]">•</span>
-                        <Link
-                          href={`/albums/${album.id}`}
-                          className="truncate text-[var(--text-muted)] hover:text-white"
-                        >
-                          {album.name}
-                        </Link>
-                      </>
-                    )}
                   </div>
                 </div>
 
-                <div className="hidden items-center gap-3 sm:flex">
+                <div className="hidden items-center gap-2 sm:flex">
                   {item.streams != null && (
-                    <span className="font-mono-num rounded-full bg-white/[0.06] px-2.5 py-0.5 text-[11px] text-[var(--text-secondary)]">
-                      {item.streams} plays
+                    <span className="font-mono-num text-[11px] text-[var(--text-secondary)]">
+                      {item.streams}×
                     </span>
                   )}
                   <IndicatorBadge indicator={item.indicator} />
                 </div>
 
-                <span className="font-mono-num w-11 shrink-0 text-right text-xs text-[var(--text-muted)]">
+                <span className="font-mono-num w-10 shrink-0 text-right text-xs text-[var(--text-muted)]">
                   {formatDurationMs(item.track.durationMs)}
                 </span>
 
@@ -170,12 +159,12 @@ export function TopTracksSection({
                       })
                     }
                     aria-label={`Play 30s preview of ${item.track.name}`}
-                    className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-white/15 bg-white/[0.05] text-white hover:border-[var(--accent)] hover:bg-[var(--accent)] hover:text-black transition cursor-pointer"
+                    className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-white/15 bg-white/[0.04] text-white hover:border-[var(--accent)] hover:bg-[var(--accent)] hover:text-black transition cursor-pointer"
                   >
                     <Play className="h-3.5 w-3.5 translate-x-0.5" />
                   </button>
                 ) : (
-                  <span className="h-9 w-9 shrink-0" aria-hidden="true" />
+                  <span className="h-8 w-8 shrink-0" aria-hidden="true" />
                 )}
               </div>
             );

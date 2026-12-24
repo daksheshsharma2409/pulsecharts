@@ -2,7 +2,6 @@
 
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { AlertTriangle, Disc3, RefreshCw, Settings2, User } from "lucide-react";
-import { AmbientCanvas } from "@/components/AmbientCanvas";
 import { AudioPreviewBar, type PreviewTrackInfo } from "@/components/AudioPreviewBar";
 import { OnboardingModal } from "@/components/OnboardingModal";
 import { RangeSelector } from "@/components/RangeSelector";
@@ -24,13 +23,6 @@ import {
   type AppSettings,
 } from "@/lib/storage";
 import type { DashboardBundle, StatsRange } from "@/types/statsfm";
-
-const NAV_LINKS = [
-  { href: "#artists", label: "Artists" },
-  { href: "#tracks", label: "Tracks" },
-  { href: "#albums", label: "Albums" },
-  { href: "#genres", label: "Genres" },
-];
 
 const emptySubscribe = () => () => {};
 
@@ -120,43 +112,29 @@ export function DashboardClient() {
   const showOnboarding = hydrated && !settings.userId;
 
   return (
-    <div className="relative min-h-screen flex flex-col">
-      {/* Live 3D Background at z-0 (in front of html canvas, behind z-10 UI) */}
-      <AmbientCanvas enabled={settings.enable3D} accent={settings.accentTheme} />
-
-      {/* Clean Floating Header */}
-      <header className="sticky top-0 z-30 border-b border-white/10 bg-[#06080c]/75 backdrop-blur-xl">
-        <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3.5 sm:px-6">
+    <div className="min-h-screen flex flex-col bg-[var(--bg-canvas)]">
+      {/* Crisp Studio Top Navigation */}
+      <header className="sticky top-0 z-30 border-b border-white/10 bg-[#090a0f]/90 backdrop-blur-md">
+        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
           <a href="#" className="flex items-center gap-2.5">
-            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[var(--accent-soft)] text-[var(--accent)] border border-[var(--accent)]/30">
-              <Disc3 className="h-5 w-5 vinyl-spin" aria-hidden="true" />
+            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[var(--accent)] text-black">
+              <Disc3 className="h-4 w-4 vinyl-spin" aria-hidden="true" />
             </span>
             <span className="font-display text-lg font-bold tracking-tight text-white">
-              Nocturne<span className="text-[var(--accent)]">.</span>fm
+              Nocturne<span className="text-[var(--accent)]">.fm</span>
             </span>
           </a>
 
-          <nav
-            aria-label="Chart sections"
-            className="hidden md:flex items-center gap-1 rounded-full border border-white/10 bg-white/[0.03] px-2 py-1"
-          >
-            {NAV_LINKS.map((link) => (
-              <a
-                key={link.href}
-                href={link.href}
-                className="rounded-full px-3.5 py-1 text-xs font-medium text-[var(--text-secondary)] hover:bg-white/10 hover:text-white transition"
-              >
-                {link.label}
-              </a>
-            ))}
-          </nav>
+          <div className="hidden md:block">
+            <RangeSelector value={range} onChange={setSelectedRange} compact />
+          </div>
 
           <div className="flex items-center gap-2">
             {settings.userId && (
               <button
                 type="button"
                 onClick={() => setSettingsOpen(true)}
-                className="hidden sm:inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.04] px-3 py-1.5 text-xs text-[var(--text-secondary)] hover:border-white/25 hover:text-white transition cursor-pointer"
+                className="hidden sm:inline-flex items-center gap-2 rounded-full border border-white/10 bg-[var(--bg-card)] px-3 py-1.5 text-xs text-[var(--text-secondary)] hover:border-white/25 hover:text-white transition cursor-pointer"
               >
                 <User className="h-3.5 w-3.5 text-[var(--accent)]" aria-hidden="true" />
                 <span className="max-w-[140px] truncate font-medium">
@@ -172,7 +150,7 @@ export function DashboardClient() {
                 disabled={loading}
                 aria-label="Refresh charts"
                 title="Refresh telemetry"
-                className="flex h-9 w-9 items-center justify-center rounded-full border border-white/10 bg-white/[0.04] text-[var(--text-secondary)] hover:text-white hover:border-white/25 disabled:opacity-50 cursor-pointer"
+                className="flex h-9 w-9 items-center justify-center rounded-full border border-white/10 bg-[var(--bg-card)] text-[var(--text-secondary)] hover:text-white hover:border-white/25 disabled:opacity-50 cursor-pointer"
               >
                 <RefreshCw className={`h-4 w-4 ${loading ? "animate-spin" : ""}`} />
               </button>
@@ -182,7 +160,7 @@ export function DashboardClient() {
               type="button"
               onClick={() => setSettingsOpen(true)}
               aria-label="Open studio settings"
-              className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[0.06] px-3.5 py-2 text-xs font-semibold text-white hover:border-[var(--accent)]/60 hover:bg-white/10 transition cursor-pointer"
+              className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-[var(--bg-card)] px-3.5 py-2 text-xs font-semibold text-white hover:border-[var(--accent)]/60 transition cursor-pointer"
             >
               <Settings2 className="h-3.5 w-3.5 text-[var(--accent)]" aria-hidden="true" />
               <span className="hidden sm:inline">Settings</span>
@@ -191,10 +169,10 @@ export function DashboardClient() {
         </div>
       </header>
 
-      {/* Main Content at z-10 */}
-      <main className="relative z-10 mx-auto w-full max-w-7xl flex-1 px-4 py-8 sm:px-6 sm:py-10 space-y-10 pb-28">
-        {/* Well-placed Range Selector Bar */}
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+      {/* Main Content */}
+      <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-6 sm:px-6 sm:py-8 space-y-12 pb-28">
+        {/* Mobile Range Bar */}
+        <div className="md:hidden">
           <RangeSelector value={range} onChange={setSelectedRange} />
         </div>
 
@@ -202,7 +180,7 @@ export function DashboardClient() {
         {error && (
           <div
             role="alert"
-            className="surface-card flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-rose-500/40 bg-rose-500/10 p-5"
+            className="studio-card flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-rose-500/40 bg-rose-500/10 p-5"
           >
             <div className="flex items-start gap-3">
               <AlertTriangle className="h-5 w-5 shrink-0 text-rose-300 mt-0.5" aria-hidden="true" />
@@ -222,7 +200,7 @@ export function DashboardClient() {
         )}
 
         {bundle?.warnings && bundle.warnings.length > 0 && (
-          <div className="surface-card border-amber-400/30 bg-amber-400/10 px-4 py-3 text-xs text-amber-200">
+          <div className="studio-card border-amber-400/30 bg-amber-400/10 px-4 py-3 text-xs text-amber-200">
             {bundle.warnings.join(" • ")}
           </div>
         )}
@@ -263,16 +241,21 @@ export function DashboardClient() {
 
                 <TopArtistsSection artists={bundle.artists} />
 
-                <TopTracksSection
-                  tracks={bundle.tracks}
-                  showExplicit={settings.showExplicitBadges}
-                  activeTrackId={previewTrack?.id ?? null}
-                  onPlayPreview={setPreviewTrack}
-                />
+                <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-start">
+                  <div className="lg:col-span-7">
+                    <TopTracksSection
+                      tracks={bundle.tracks}
+                      showExplicit={settings.showExplicitBadges}
+                      activeTrackId={previewTrack?.id ?? null}
+                      onPlayPreview={setPreviewTrack}
+                    />
+                  </div>
+                  <div className="lg:col-span-5">
+                    <TopGenresSection genres={bundle.genres} />
+                  </div>
+                </div>
 
                 <TopAlbumsSection albums={bundle.albums} />
-
-                <TopGenresSection genres={bundle.genres} />
               </>
             )}
           </div>

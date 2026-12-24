@@ -88,7 +88,7 @@ export default async function TrackDetailPage({
         )}
       </div>
 
-      <section className="surface-card relative overflow-hidden p-6 sm:p-10 space-y-8">
+      <section className="studio-card relative overflow-hidden p-6 sm:p-10 space-y-8">
         <div className="relative z-10 flex flex-col gap-6 sm:flex-row sm:items-center">
           <Artwork
             src={album?.image ?? track.artists?.[0]?.image}
@@ -143,7 +143,7 @@ export default async function TrackDetailPage({
                 <Link
                   key={artist.id}
                   href={`/artists/${artist.id}`}
-                  className="surface-card surface-card-hover flex items-center justify-between gap-3 p-3"
+                  className="studio-card studio-card-hover flex items-center justify-between gap-3 p-3"
                 >
                   <div className="flex items-center gap-3 min-w-0">
                     <Artwork
@@ -176,7 +176,7 @@ export default async function TrackDetailPage({
                   <Link
                     key={alb.id}
                     href={`/albums/${alb.id}`}
-                    className="surface-card surface-card-hover flex items-center justify-between gap-3 p-3"
+                    className="studio-card studio-card-hover flex items-center justify-between gap-3 p-3"
                   >
                     <div className="flex items-center gap-3 min-w-0">
                       <Artwork src={alb.image} alt={alb.name} size={40} rounded="md" />

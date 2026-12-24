@@ -10,19 +10,19 @@ interface TopGenresSectionProps {
 }
 
 export function TopGenresSection({ genres }: TopGenresSectionProps) {
-  const topGenres = genres.slice(0, 12);
+  const topGenres = genres.slice(0, 8);
   const maxArtistCount = Math.max(
     1,
     ...topGenres.map((g) => g.artistCount ?? g.previewArtists?.length ?? 1),
   );
 
   return (
-    <section id="genres" aria-labelledby="genres-heading" className="space-y-6">
+    <section id="genres" aria-labelledby="genres-heading" className="space-y-4">
       <div>
-        <span className="font-mono-num text-xs font-semibold uppercase tracking-widest text-[var(--accent)]">
-          04 • Spectrum
+        <span className="font-mono-num text-[11px] font-semibold uppercase tracking-widest text-[var(--accent)]">
+          03 • Spectrum
         </span>
-        <h2 id="genres-heading" className="font-display text-3xl font-bold tracking-tight text-white">
+        <h2 id="genres-heading" className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-white">
           Top Genres
         </h2>
       </div>
@@ -35,7 +35,7 @@ export function TopGenresSection({ genres }: TopGenresSectionProps) {
       ) : (
         <div
           data-stagger-group="genres"
-          className="grid grid-cols-1 gap-3.5 md:grid-cols-2"
+          className="studio-card divide-y divide-white/[0.06] overflow-hidden"
         >
           {topGenres.map((item) => {
             const count = item.artistCount ?? item.previewArtists?.length ?? 0;
@@ -45,19 +45,19 @@ export function TopGenresSection({ genres }: TopGenresSectionProps) {
               <div
                 key={`${item.position}-${item.genre.tag}`}
                 data-stagger-item
-                className="surface-card flex flex-col gap-3 p-4"
+                className="flex flex-col gap-2.5 p-4"
               >
-                <div className="flex items-center justify-between gap-3">
+                <div className="flex items-center justify-between gap-2">
                   <div className="flex items-center gap-2.5 min-w-0">
                     <span className="font-mono-num text-xs font-bold text-[var(--accent)]">
                       #{item.position}
                     </span>
-                    <span className="truncate text-base font-bold capitalize text-white">
+                    <span className="truncate text-sm font-bold capitalize text-white">
                       {item.genre.tag}
                     </span>
                   </div>
                   <div className="flex items-center gap-2 shrink-0">
-                    <span className="font-mono-num text-xs text-[var(--text-secondary)]">
+                    <span className="font-mono-num text-[11px] text-[var(--text-secondary)]">
                       {count} artists
                     </span>
                     <IndicatorBadge indicator={item.indicator} />
@@ -72,7 +72,7 @@ export function TopGenresSection({ genres }: TopGenresSectionProps) {
                 </div>
 
                 {item.previewArtists && item.previewArtists.length > 0 && (
-                  <div className="flex items-center gap-2.5 pt-0.5">
+                  <div className="flex items-center gap-2 pt-0.5">
                     <div className="flex -space-x-2">
                       {item.previewArtists.slice(0, 4).map((pa) => (
                         <Link
@@ -84,9 +84,9 @@ export function TopGenresSection({ genres }: TopGenresSectionProps) {
                           <Artwork
                             src={pa.artist.image}
                             alt={pa.artist.name}
-                            size={28}
+                            size={24}
                             rounded="full"
-                            className="ring-2 ring-[#06080c]"
+                            className="ring-2 ring-[var(--bg-card)]"
                           />
                         </Link>
                       ))}

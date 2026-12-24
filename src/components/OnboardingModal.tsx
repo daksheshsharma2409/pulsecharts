@@ -61,7 +61,7 @@ export function OnboardingModal({ isOpen, onComplete }: OnboardingModalProps) {
       aria-labelledby="onboarding-title"
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-md"
     >
-      <div className="surface-card relative w-full max-w-lg bg-[#0d121b]/95 p-6 sm:p-8 shadow-2xl">
+      <div className="studio-card relative w-full max-w-lg bg-[#11131a] p-6 sm:p-8 shadow-2xl">
         <div className="flex flex-col gap-5">
           <div className="flex items-center gap-3.5 border-b border-white/10 pb-4">
             <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[var(--accent)] text-black">

@@ -4,7 +4,7 @@ import { ArrowLeft, Disc3 } from "lucide-react";
 export default function NotFound() {
   return (
     <main className="relative flex min-h-screen flex-col items-center justify-center overflow-hidden px-6 py-20 text-center">
-      <div className="surface-card relative z-10 flex max-w-md flex-col items-center gap-6 p-8 sm:p-10 shadow-2xl">
+      <div className="studio-card relative z-10 flex max-w-md flex-col items-center gap-6 p-8 sm:p-10 shadow-2xl">
         <div className="relative flex h-24 w-24 items-center justify-center rounded-full border border-white/20 bg-black">
           <Disc3 className="h-14 w-14 text-[var(--accent)] vinyl-spin" aria-hidden="true" />
           <span className="font-mono-num absolute -bottom-2 rounded-full bg-[var(--accent)] px-2.5 py-0.5 text-xs font-bold text-black">
