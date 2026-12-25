@@ -26,6 +26,7 @@ interface StatsOverviewProps {
   topAlbum: TopAlbumItem | null;
   currentStream: CurrentStreamItem | null;
   syncingCurrent: boolean;
+  currentCooldownSeconds: number;
   onSyncCurrent: () => void;
   range: StatsRange;
   activeTrackId: number | null;
@@ -41,6 +42,7 @@ export function StatsOverview({
   topAlbum,
   currentStream,
   syncingCurrent,
+  currentCooldownSeconds,
   onSyncCurrent,
   range,
   activeTrackId,
@@ -270,15 +272,30 @@ export function StatsOverview({
               <button
                 type="button"
                 onClick={onSyncCurrent}
-                disabled={syncingCurrent}
-                aria-label="Sync current song"
-                title="Sync current song"
-                className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-white/15 bg-black/75 text-[var(--text-secondary)] backdrop-blur-md transition hover:border-[var(--accent)] hover:text-white disabled:opacity-50 cursor-pointer"
+                disabled={syncingCurrent || currentCooldownSeconds > 0}
+                aria-label={
+                  currentCooldownSeconds > 0
+                    ? `Wait ${currentCooldownSeconds}s before syncing current song`
+                    : "Sync current song"
+                }
+                title={
+                  currentCooldownSeconds > 0
+                    ? `Wait ${currentCooldownSeconds}s before syncing again`
+                    : "Sync current song"
+                }
+                className={`flex h-7 shrink-0 items-center justify-center rounded-full border border-white/15 bg-black/75 text-[var(--text-secondary)] backdrop-blur-md transition hover:border-[var(--accent)] hover:text-white disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer ${
+                  currentCooldownSeconds > 0 && !syncingCurrent ? "gap-1 px-2.5" : "w-7"
+                }`}
               >
                 <RefreshCw
                   className={`h-3.5 w-3.5 ${syncingCurrent ? "animate-spin text-[var(--accent)]" : ""}`}
                   aria-hidden="true"
                 />
+                {currentCooldownSeconds > 0 && !syncingCurrent && (
+                  <span className="font-mono-num text-[11px] font-semibold text-white">
+                    {currentCooldownSeconds}s
+                  </span>
+                )}
               </button>
             </div>
           </div>

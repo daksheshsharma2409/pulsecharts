@@ -26,6 +26,7 @@ interface SettingsDrawerProps {
   settings: AppSettings;
   lastFetchedAt: number | null;
   syncing: boolean;
+  syncCooldownSeconds: number;
   onManualSync: () => void;
   onClose: () => void;
   onSave: (next: AppSettings) => void;
@@ -53,6 +54,7 @@ export function SettingsDrawer({
   settings,
   lastFetchedAt,
   syncing,
+  syncCooldownSeconds,
   onManualSync,
   onClose,
   onSave,
@@ -281,11 +283,15 @@ export function SettingsDrawer({
               <button
                 type="button"
                 onClick={onManualSync}
-                disabled={!settings.userId || syncing}
-                className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-[var(--accent)]/40 bg-[var(--accent-soft)] px-4 py-2.5 text-sm font-semibold text-[var(--accent)] hover:bg-[var(--accent)] hover:text-black transition disabled:opacity-50 cursor-pointer"
+                disabled={!settings.userId || syncing || syncCooldownSeconds > 0}
+                className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-[var(--accent)]/40 bg-[var(--accent-soft)] px-4 py-2.5 text-sm font-semibold text-[var(--accent)] hover:bg-[var(--accent)] hover:text-black transition disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
               >
                 <RefreshCw className={`h-4 w-4 ${syncing ? "animate-spin" : ""}`} aria-hidden="true" />
-                {syncing ? "Syncing all ranges…" : "Manual Sync"}
+                {syncing
+                  ? "Syncing all ranges…"
+                  : syncCooldownSeconds > 0
+                    ? `Wait ${syncCooldownSeconds}s to sync`
+                    : "Manual Sync"}
               </button>
             </div>
           </div>

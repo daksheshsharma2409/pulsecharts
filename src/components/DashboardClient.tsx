@@ -13,6 +13,7 @@ import { TopAlbumsSection } from "@/components/TopAlbumsSection";
 import { TopArtistsSection } from "@/components/TopArtistsSection";
 import { TopGenresSection } from "@/components/TopGenresSection";
 import { TopTracksSection } from "@/components/TopTracksSection";
+import { useCooldown } from "@/hooks/useCooldown";
 import { useCurrentStream } from "@/hooks/useCurrentStream";
 import { runDashboardChoreography } from "@/lib/motion";
 import { fetchDashboardBundle, fetchRecentStreams } from "@/lib/statsfm";
@@ -88,6 +89,17 @@ export function DashboardClient() {
   const bundle = result.bundle;
   const fetchedAt = result.fetchedAt;
   const error = result.key === activeKey ? result.error : null;
+
+  const {
+    remainingSeconds: manualSyncCooldown,
+    startCooldown: startManualSyncCooldown,
+    resetCooldown: resetManualSyncCooldown,
+  } = useCooldown(30);
+  const {
+    remainingSeconds: currentSyncCooldown,
+    startCooldown: startCurrentSyncCooldown,
+    resetCooldown: resetCurrentSyncCooldown,
+  } = useCooldown(6);
 
   const { currentStream, currentSettled, syncingCurrent, syncCurrent } = useCurrentStream(
     settings.userId,
@@ -330,6 +342,8 @@ export function DashboardClient() {
 
   function handleReset() {
     clearStoredSettings();
+    resetManualSyncCooldown();
+    resetCurrentSyncCooldown();
     setSelectedRange(null);
     setResult({ key: "", bundle: null, fetchedAt: null, error: null });
     setRecentState({ userId: "", items: [], fetchedAt: null });
@@ -339,7 +353,15 @@ export function DashboardClient() {
   }
 
   function triggerManualSync() {
+    if (manualSyncCooldown > 0 || loading) return;
+    startManualSyncCooldown();
     setManualSyncTick((t) => t + 1);
+  }
+
+  function handleSyncCurrent() {
+    if (currentSyncCooldown > 0 || syncingCurrent) return;
+    startCurrentSyncCooldown();
+    syncCurrent();
   }
 
   const recentStreams = recentState.userId === settings.userId ? recentState.items : [];
@@ -417,12 +439,27 @@ export function DashboardClient() {
               <button
                 type="button"
                 onClick={triggerManualSync}
-                disabled={loading}
-                aria-label="Manual sync charts"
-                title="Manual sync from stats.fm"
-                className="flex h-10 w-10 items-center justify-center rounded-full border border-white/15 bg-[var(--bg-card)] text-[var(--text-secondary)] hover:text-white hover:border-white/30 disabled:opacity-50 cursor-pointer"
+                disabled={loading || manualSyncCooldown > 0}
+                aria-label={
+                  manualSyncCooldown > 0
+                    ? `Sync available in ${manualSyncCooldown}s`
+                    : "Manual sync charts"
+                }
+                title={
+                  manualSyncCooldown > 0
+                    ? `Wait ${manualSyncCooldown}s before syncing again`
+                    : "Manual sync from stats.fm"
+                }
+                className={`flex h-10 items-center justify-center rounded-full border border-white/15 bg-[var(--bg-card)] text-[var(--text-secondary)] hover:text-white hover:border-white/30 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer transition ${
+                  manualSyncCooldown > 0 && !loading ? "gap-1.5 px-3" : "w-10"
+                }`}
               >
                 <RefreshCw className={`h-4 w-4 ${loading ? "animate-spin" : ""}`} />
+                {manualSyncCooldown > 0 && !loading && (
+                  <span className="font-mono-num text-xs font-semibold">
+                    {manualSyncCooldown}s
+                  </span>
+                )}
               </button>
             )}
 
@@ -505,7 +542,8 @@ export function DashboardClient() {
                   topAlbum={bundle.albums[0] ?? null}
                   currentStream={currentStream}
                   syncingCurrent={syncingCurrent}
-                  onSyncCurrent={syncCurrent}
+                  currentCooldownSeconds={currentSyncCooldown}
+                  onSyncCurrent={handleSyncCurrent}
                   range={range}
                   activeTrackId={previewTrack?.id ?? null}
                   isAudioPlaying={isAudioPlaying}
@@ -534,6 +572,7 @@ export function DashboardClient() {
           settings={settings}
           lastFetchedAt={fetchedAt}
           syncing={loading}
+          syncCooldownSeconds={manualSyncCooldown}
           onManualSync={triggerManualSync}
           onClose={() => setSettingsOpen(false)}
           onSave={handleSaveSettings}
