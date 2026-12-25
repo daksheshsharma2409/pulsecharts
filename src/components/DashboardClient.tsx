@@ -56,6 +56,8 @@ export function DashboardClient() {
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [manualPreview, setManualPreview] = useState<PreviewTrackInfo | null>(null);
   const [previewDismissed, setPreviewDismissed] = useState(false);
+  const [isAudioPlaying, setIsAudioPlaying] = useState(false);
+  const [toggleTick, setToggleTick] = useState(0);
   const contentRef = useRef<HTMLDivElement>(null);
 
   const visibleSections = settings.sectionOrder.filter(
@@ -97,6 +99,10 @@ export function DashboardClient() {
   const previewTrack = manualPreview ?? autoTopTrack;
 
   function handleSelectPreview(track: PreviewTrackInfo) {
+    if (previewTrack && previewTrack.id === track.id) {
+      setToggleTick((t) => t + 1);
+      return;
+    }
     setPreviewDismissed(false);
     setManualPreview({ ...track, loop: false });
   }
@@ -109,7 +115,8 @@ export function DashboardClient() {
     const baseIdx = currentIdx >= 0 ? currentIdx : 0;
     const nextIdx =
       (baseIdx + delta + playableTracks.length) % playableTracks.length;
-    handleSelectPreview(playableTracks[nextIdx]);
+    setPreviewDismissed(false);
+    setManualPreview({ ...playableTracks[nextIdx], loop: false });
   }
 
   useEffect(() => {
@@ -267,6 +274,7 @@ export function DashboardClient() {
             key="tracks"
             tracks={bundle.tracks}
             activeTrackId={previewTrack?.id ?? null}
+            isAudioPlaying={isAudioPlaying}
             forceAll={forceAll}
             onPlayPreview={handleSelectPreview}
           />
@@ -403,7 +411,8 @@ export function DashboardClient() {
                   topTrack={bundle.tracks[0] ?? null}
                   topAlbum={bundle.albums[0] ?? null}
                   range={range}
-                  isPreviewPlaying={Boolean(previewTrack)}
+                  activeTrackId={previewTrack?.id ?? null}
+                  isAudioPlaying={isAudioPlaying}
                   onPlayPreview={handleSelectPreview}
                 />
 
@@ -438,11 +447,14 @@ export function DashboardClient() {
 
       <AudioPreviewBar
         track={previewTrack}
+        toggleTick={toggleTick}
+        onPlayingChange={setIsAudioPlaying}
         onNext={playableTracks.length > 1 ? () => stepTrack(1) : undefined}
         onPrev={playableTracks.length > 1 ? () => stepTrack(-1) : undefined}
         onClose={() => {
           setManualPreview(null);
           setPreviewDismissed(true);
+          setIsAudioPlaying(false);
         }}
       />
     </div>

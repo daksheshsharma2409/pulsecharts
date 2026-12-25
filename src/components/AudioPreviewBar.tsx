@@ -15,14 +15,24 @@ export interface PreviewTrackInfo {
 
 interface AudioPreviewBarProps {
   track: PreviewTrackInfo | null;
+  toggleTick: number;
+  onPlayingChange: (playing: boolean) => void;
   onNext?: () => void;
   onPrev?: () => void;
   onClose: () => void;
 }
 
-export function AudioPreviewBar({ track, onNext, onPrev, onClose }: AudioPreviewBarProps) {
+export function AudioPreviewBar({
+  track,
+  toggleTick,
+  onPlayingChange,
+  onNext,
+  onPrev,
+  onClose,
+}: AudioPreviewBarProps) {
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const pausedByUserRef = useRef(false);
+  const lastToggleTickRef = useRef(toggleTick);
   const [playing, setPlaying] = useState(false);
   const [muted, setMuted] = useState(false);
   const [progress, setProgress] = useState(0);
@@ -39,6 +49,25 @@ export function AudioPreviewBar({ track, onNext, onPrev, onClose }: AudioPreview
       : Boolean(track?.loop);
 
   useEffect(() => {
+    onPlayingChange(playing);
+  }, [playing, onPlayingChange]);
+
+  useEffect(() => {
+    if (toggleTick === lastToggleTickRef.current) return;
+    lastToggleTickRef.current = toggleTick;
+    const audio = audioRef.current;
+    if (!audio) return;
+    if (audio.paused) {
+      pausedByUserRef.current = false;
+      audio.muted = false;
+      audio.play().catch(() => {});
+    } else {
+      pausedByUserRef.current = true;
+      audio.pause();
+    }
+  }, [toggleTick]);
+
+  useEffect(() => {
     const audio = audioRef.current;
     if (!previewUrl || !audio) return;
 
@@ -46,22 +75,47 @@ export function AudioPreviewBar({ track, onNext, onPrev, onClose }: AudioPreview
     audio.src = previewUrl;
     audio.volume = 0.65;
 
+    let cancelled = false;
     let retryCleanup: (() => void) | undefined;
 
+    const attachGestureRecovery = (unmuteOnly: boolean) => {
+      const recoverOnGesture = (e: Event) => {
+        const target = e.target as HTMLElement | null;
+        if (target?.closest?.("[data-audio-control]")) return;
+        if (pausedByUserRef.current || cancelled) return;
+        audio.muted = false;
+        if (!unmuteOnly || audio.paused) {
+          audio.play().catch(() => {});
+        }
+        cleanupListeners();
+      };
+      const cleanupListeners = () => {
+        window.removeEventListener("pointerdown", recoverOnGesture, true);
+        window.removeEventListener("keydown", recoverOnGesture, true);
+      };
+      window.addEventListener("pointerdown", recoverOnGesture, true);
+      window.addEventListener("keydown", recoverOnGesture, true);
+      retryCleanup = cleanupListeners;
+    };
+
     audio.play().catch(() => {
-      const startOnGesture = () => {
-        if (pausedByUserRef.current) return;
-        audio.play().catch(() => {});
-      };
-      window.addEventListener("pointerdown", startOnGesture, { once: true });
-      window.addEventListener("keydown", startOnGesture, { once: true });
-      retryCleanup = () => {
-        window.removeEventListener("pointerdown", startOnGesture);
-        window.removeEventListener("keydown", startOnGesture);
-      };
+      if (cancelled || pausedByUserRef.current) return;
+      // Fallback 1: browsers allow muted autoplay immediately; unmute on first non-control interaction
+      audio.muted = true;
+      audio
+        .play()
+        .then(() => {
+          if (!cancelled) attachGestureRecovery(true);
+        })
+        .catch(() => {
+          // Fallback 2: start unmuted on first gesture outside audio controls
+          audio.muted = false;
+          if (!cancelled) attachGestureRecovery(false);
+        });
     });
 
     return () => {
+      cancelled = true;
       retryCleanup?.();
       audio.pause();
     };
@@ -91,6 +145,7 @@ export function AudioPreviewBar({ track, onNext, onPrev, onClose }: AudioPreview
 
   return (
     <div
+      data-audio-control
       role="region"
       aria-label="Track audio preview"
       className="fixed bottom-4 left-1/2 z-40 flex w-[calc(100%-2rem)] max-w-lg -translate-x-1/2 items-center gap-2 rounded-2xl border border-white/15 bg-[#0d1118]/95 p-3 shadow-2xl backdrop-blur-xl"
@@ -121,7 +176,7 @@ export function AudioPreviewBar({ track, onNext, onPrev, onClose }: AudioPreview
       <div className="min-w-0 flex-1">
         <div className="truncate text-sm font-semibold text-white">{track.name}</div>
         <div className="truncate text-xs text-[var(--text-secondary)]">
-          {track.artistNames}
+          {muted ? "Muted — tap speaker to unmute" : track.artistNames}
         </div>
         <div className="mt-1.5 h-1 w-full overflow-hidden rounded-full bg-white/10">
           <div

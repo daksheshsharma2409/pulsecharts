@@ -24,7 +24,8 @@ interface StatsOverviewProps {
   topTrack: TopTrackItem | null;
   topAlbum: TopAlbumItem | null;
   range: StatsRange;
-  isPreviewPlaying: boolean;
+  activeTrackId: number | null;
+  isAudioPlaying: boolean;
   onPlayPreview: (preview: PreviewTrackInfo) => void;
 }
 
@@ -35,7 +36,8 @@ export function StatsOverview({
   topTrack,
   topAlbum,
   range,
-  isPreviewPlaying,
+  activeTrackId,
+  isAudioPlaying,
   onPlayPreview,
 }: StatsOverviewProps) {
   const [tilt, setTilt] = useState({ rx: 0, ry: 0 });
@@ -54,6 +56,10 @@ export function StatsOverview({
     topTrack?.track.artists?.map((a) => a.name).join(", ") ||
     topArtist?.artist.name ||
     "Featured Artist";
+
+  const isTopTrackPlaying = Boolean(
+    topTrack && activeTrackId === topTrack.track.id && isAudioPlaying,
+  );
 
   function handlePointerMove(e: React.PointerEvent<HTMLDivElement>) {
     const rect = e.currentTarget.getBoundingClientRect();
@@ -219,6 +225,7 @@ export function StatsOverview({
           {trackPreviewUrl && topTrack && (
             <button
               type="button"
+              data-audio-control
               onClick={() =>
                 onPlayPreview({
                   id: topTrack.track.id,
@@ -228,10 +235,14 @@ export function StatsOverview({
                   previewUrl: trackPreviewUrl,
                 })
               }
-              aria-label={`Play preview of ${topTrack.track.name}`}
+              aria-label={
+                isTopTrackPlaying
+                  ? `Pause preview of ${topTrack.track.name}`
+                  : `Play preview of ${topTrack.track.name}`
+              }
               className="absolute bottom-4 right-4 flex h-12 w-12 items-center justify-center rounded-full bg-[var(--accent)] text-black shadow-xl transition hover:scale-105 cursor-pointer"
             >
-              {isPreviewPlaying ? (
+              {isTopTrackPlaying ? (
                 <span className="inline-flex h-4 items-end gap-0.5">
                   <span className="eq-bar w-0.5 h-4 bg-black" />
                   <span className="eq-bar w-0.5 h-2.5 bg-black" style={{ animationDelay: "0.2s" }} />

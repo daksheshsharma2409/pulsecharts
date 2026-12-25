@@ -12,6 +12,7 @@ import type { TopTrackItem } from "@/types/statsfm";
 interface TopTracksSectionProps {
   tracks: TopTrackItem[];
   activeTrackId: number | null;
+  isAudioPlaying: boolean;
   forceAll?: boolean;
   onPlayPreview: (preview: PreviewTrackInfo) => void;
 }
@@ -19,6 +20,7 @@ interface TopTracksSectionProps {
 export function TopTracksSection({
   tracks,
   activeTrackId,
+  isAudioPlaying,
   forceAll = false,
   onPlayPreview,
 }: TopTracksSectionProps) {
@@ -72,14 +74,15 @@ export function TopTracksSection({
             const previewUrl =
               item.track.spotifyPreview ?? item.track.appleMusicPreview ?? null;
             const artistNames = item.track.artists.map((a) => a.name).join(", ");
-            const isPlaying = activeTrackId === item.track.id;
+            const isCurrentTrack = activeTrackId === item.track.id;
+            const isPlaying = isCurrentTrack && isAudioPlaying;
 
             return (
               <div
                 key={`${item.position}-${item.track.id}`}
                 data-stagger-item
                 className={`group flex items-center gap-3.5 px-4 py-3.5 transition hover:bg-white/[0.05] sm:gap-5 sm:px-6 ${
-                  isPlaying ? "bg-[var(--accent-soft)]" : ""
+                  isCurrentTrack ? "bg-[var(--accent-soft)]" : ""
                 }`}
               >
                 <span className="font-mono-num w-8 shrink-0 text-right text-sm font-bold text-[var(--text-secondary)] group-hover:text-[var(--accent)]">
@@ -161,6 +164,7 @@ export function TopTracksSection({
                 {previewUrl ? (
                   <button
                     type="button"
+                    data-audio-control
                     onClick={() =>
                       onPlayPreview({
                         id: item.track.id,
@@ -170,10 +174,28 @@ export function TopTracksSection({
                         previewUrl,
                       })
                     }
-                    aria-label={`Play 30s preview of ${item.track.name}`}
-                    className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-white/20 bg-white/[0.06] text-white hover:border-[var(--accent)] hover:bg-[var(--accent)] hover:text-black transition cursor-pointer"
+                    aria-label={
+                      isPlaying
+                        ? `Pause 30s preview of ${item.track.name}`
+                        : `Play 30s preview of ${item.track.name}`
+                    }
+                    className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full border transition cursor-pointer ${
+                      isPlaying
+                        ? "border-[var(--accent)] bg-[var(--accent)] text-black"
+                        : isCurrentTrack
+                          ? "border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--accent)] hover:bg-[var(--accent)] hover:text-black"
+                          : "border-white/20 bg-white/[0.06] text-white hover:border-[var(--accent)] hover:bg-[var(--accent)] hover:text-black"
+                    }`}
                   >
-                    <Play className="h-4 w-4 translate-x-0.5" />
+                    {isPlaying ? (
+                      <span className="inline-flex h-3.5 items-end gap-0.5">
+                        <span className="eq-bar w-0.5 h-3.5 bg-black" />
+                        <span className="eq-bar w-0.5 h-2 bg-black" style={{ animationDelay: "0.2s" }} />
+                        <span className="eq-bar w-0.5 h-3.5 bg-black" style={{ animationDelay: "0.4s" }} />
+                      </span>
+                    ) : (
+                      <Play className="h-4 w-4 translate-x-0.5" />
+                    )}
                   </button>
                 ) : (
                   <span className="h-10 w-10 shrink-0" aria-hidden="true" />
