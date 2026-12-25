@@ -89,7 +89,7 @@ export function DashboardClient() {
   const fetchedAt = result.fetchedAt;
   const error = result.key === activeKey ? result.error : null;
 
-  const { currentStream, currentSettled, currentProgressMs } = useCurrentStream(
+  const { currentStream, currentSettled } = useCurrentStream(
     settings.userId,
     hydrated && Boolean(settings.userId),
     manualSyncTick,
@@ -504,7 +504,6 @@ export function DashboardClient() {
                   topTrack={bundle.tracks[0] ?? null}
                   topAlbum={bundle.albums[0] ?? null}
                   currentStream={currentStream}
-                  currentProgressMs={currentProgressMs}
                   range={range}
                   activeTrackId={previewTrack?.id ?? null}
                   isAudioPlaying={isAudioPlaying}

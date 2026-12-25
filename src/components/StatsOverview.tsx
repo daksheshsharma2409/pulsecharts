@@ -25,7 +25,6 @@ interface StatsOverviewProps {
   topTrack: TopTrackItem | null;
   topAlbum: TopAlbumItem | null;
   currentStream: CurrentStreamItem | null;
-  currentProgressMs: number | null;
   range: StatsRange;
   activeTrackId: number | null;
   isAudioPlaying: boolean;
@@ -39,7 +38,6 @@ export function StatsOverview({
   topTrack,
   topAlbum,
   currentStream,
-  currentProgressMs,
   range,
   activeTrackId,
   isAudioPlaying,
@@ -81,11 +79,9 @@ export function StatsOverview({
     spotlightTrack && activeTrackId === spotlightTrack.id && isAudioPlaying,
   );
 
-  const liveDurationMs = isLiveCurrent ? currentStream?.track.durationMs ?? null : null;
-  const liveProgressPct =
-    isLiveCurrent && liveDurationMs && currentProgressMs != null
-      ? Math.min(100, Math.max(0, Math.round((currentProgressMs / liveDurationMs) * 100)))
-      : 0;
+  const activeCover = showArtistPrimary
+    ? (primaryArtist?.image ?? featuredCover)
+    : featuredCover;
 
   function handlePointerMove(e: React.PointerEvent<HTMLDivElement>) {
     const rect = e.currentTarget.getBoundingClientRect();
@@ -100,7 +96,7 @@ export function StatsOverview({
       className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-stretch"
     >
       {/* Left: High-Contrast Summary + 2x2 Big Metric Cards */}
-      <div data-reveal className="flex flex-col justify-between gap-6 lg:col-span-8">
+      <div data-reveal className="flex flex-col justify-start gap-6 lg:col-span-7">
         <div className="space-y-4">
           <div className="flex flex-wrap items-center gap-3.5">
             <Artwork
@@ -227,26 +223,21 @@ export function StatsOverview({
           transform: `perspective(1000px) rotateX(${tilt.rx}deg) rotateY(${tilt.ry}deg)`,
           transition: "transform 0.18s ease-out",
         }}
-        className={`studio-card flex flex-col justify-between overflow-hidden lg:col-span-4 ${
+        className={`studio-card flex flex-col justify-between overflow-hidden lg:col-span-5 ${
           isLiveCurrent ? "border-[var(--accent)]/40" : ""
         }`}
       >
-        <div className="relative aspect-square w-full overflow-hidden bg-[var(--bg-well)]">
-          <Artwork
-            src={showArtistPrimary ? (primaryArtist?.image ?? featuredCover) : featuredCover}
-            alt={
-              showArtistPrimary
-                ? artistNames
-                : (featuredAlbum?.name ?? spotlightTrack?.name ?? "Featured Album")
-            }
-            size={640}
-            fill
-            rounded="none"
-            className="border-0 transition-transform duration-500 hover:scale-[1.03]"
-          />
-          <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0f1219] via-transparent to-black/45" />
+        <div className="relative overflow-hidden bg-[var(--bg-well)] px-5 pt-4 pb-5">
+          {activeCover && (
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0 scale-110 bg-cover bg-center opacity-25 blur-2xl"
+              style={{ backgroundImage: `url(${activeCover})` }}
+            />
+          )}
+          <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-black/40 via-[#0f1219]/45 to-[#0f1219]" />
 
-          <div className="absolute left-4 right-4 top-4 flex items-center justify-between gap-2">
+          <div className="relative z-10 mb-4 flex items-center justify-between gap-2">
             <span className="inline-flex items-center gap-1.5 rounded-full bg-black/75 px-3 py-1 text-xs font-semibold uppercase tracking-wider text-[var(--accent)] backdrop-blur-md">
               {isLiveCurrent ? (
                 <>
@@ -261,11 +252,30 @@ export function StatsOverview({
               )}
             </span>
 
-            {isLiveCurrent && (currentStream?.deviceName || currentStream?.platform) && (
+            {isLiveCurrent && (currentStream?.deviceName || currentStream?.platform) ? (
               <span className="max-w-[55%] truncate rounded-full bg-black/70 px-3 py-1 text-xs text-[var(--text-secondary)] backdrop-blur-md">
                 {currentStream.deviceName || currentStream.platform}
               </span>
+            ) : (
+              <span className="rounded-full bg-black/60 px-3 py-1 text-xs text-[var(--text-secondary)] backdrop-blur-md">
+                {activeRangeMeta.label}
+              </span>
             )}
+          </div>
+
+          <div className="relative z-10 mx-auto w-40 sm:w-52 aspect-square overflow-hidden rounded-xl bg-[var(--bg-card)] shadow-[0_20px_44px_rgba(0,0,0,0.65)] ring-1 ring-white/15">
+            <Artwork
+              src={activeCover}
+              alt={
+                showArtistPrimary
+                  ? artistNames
+                  : (featuredAlbum?.name ?? spotlightTrack?.name ?? "Featured Album")
+              }
+              size={512}
+              fill
+              rounded="none"
+              className="border-0 transition-transform duration-500 hover:scale-[1.03]"
+            />
           </div>
 
           {primaryArtist && spotlightTrack && (
@@ -278,7 +288,7 @@ export function StatsOverview({
                   : "Swap to show artist image on top"
               }
               title={showArtistPrimary ? "Show album cover" : "Swap album & artist"}
-              className="absolute bottom-4 left-4 inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-black/75 px-3 py-2 text-xs font-semibold text-white backdrop-blur-md transition hover:border-[var(--accent)] hover:text-[var(--accent)] cursor-pointer"
+              className="absolute bottom-4 left-4 z-20 inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-black/75 px-3 py-2 text-xs font-semibold text-white backdrop-blur-md transition hover:border-[var(--accent)] hover:text-[var(--accent)] cursor-pointer"
             >
               <ArrowLeftRight className="h-3.5 w-3.5" aria-hidden="true" />
               <span>{showArtistPrimary ? "Album" : "Artist"}</span>
@@ -303,7 +313,7 @@ export function StatsOverview({
                   ? `Pause preview of ${spotlightTrack.name}`
                   : `Play preview of ${spotlightTrack.name}`
               }
-              className="absolute bottom-4 right-4 flex h-12 w-12 items-center justify-center rounded-full bg-[var(--accent)] text-black shadow-xl transition hover:scale-105 cursor-pointer"
+              className="absolute bottom-4 right-4 z-20 flex h-11 w-11 items-center justify-center rounded-full bg-[var(--accent)] text-black shadow-xl transition hover:scale-105 cursor-pointer"
             >
               {isSpotlightPlaying ? (
                 <span className="inline-flex h-4 items-end gap-0.5">
@@ -318,7 +328,7 @@ export function StatsOverview({
           )}
         </div>
 
-        <div className="flex flex-col gap-3.5 bg-[var(--bg-well)] p-5">
+        <div className="flex flex-col gap-3.5 border-t border-white/10 bg-[var(--bg-well)] p-5">
           <div className="min-w-0">
             {showArtistPrimary && primaryArtist ? (
               <Link
@@ -353,21 +363,6 @@ export function StatsOverview({
               </Link>
             )}
           </div>
-
-          {isLiveCurrent && liveDurationMs != null && (
-            <div className="space-y-1.5">
-              <div className="h-1.5 w-full overflow-hidden rounded-full bg-white/10">
-                <div
-                  className="h-full rounded-full bg-[var(--accent)] transition-all duration-500"
-                  style={{ width: `${liveProgressPct}%` }}
-                />
-              </div>
-              <div className="flex items-center justify-between font-mono-num text-xs text-[var(--text-muted)]">
-                <span>{formatDurationMs(currentProgressMs)}</span>
-                <span>{formatDurationMs(liveDurationMs)}</span>
-              </div>
-            </div>
-          )}
 
           {showArtistPrimary && spotlightTrack ? (
             <Link
