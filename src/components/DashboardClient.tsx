@@ -27,15 +27,6 @@ import {
 } from "@/lib/storage";
 import { RANGE_OPTIONS, type DashboardBundle, type StatsRange } from "@/types/statsfm";
 
-type ViewTab = "all" | SectionKey;
-
-const SECTION_LABELS: Record<SectionKey, string> = {
-  artists: "Artists",
-  tracks: "Tracks",
-  albums: "Albums",
-  genres: "Genres",
-};
-
 const emptySubscribe = () => () => {};
 
 export function DashboardClient() {
@@ -52,7 +43,6 @@ export function DashboardClient() {
   );
   const [selectedRange, setSelectedRange] = useState<StatsRange | null>(null);
   const range = selectedRange ?? settings.defaultRange;
-  const [activeTab, setActiveTab] = useState<ViewTab>("all");
   const [manualSyncTick, setManualSyncTick] = useState(0);
   const lastManualTickRef = useRef(0);
 
@@ -71,8 +61,6 @@ export function DashboardClient() {
     (key) => !settings.hiddenSections.includes(key),
   );
   const visibleKey = visibleSections.join(",");
-  const resolvedTab: ViewTab =
-    activeTab === "all" || visibleSections.includes(activeTab) ? activeTab : "all";
 
   const activeKey =
     hydrated && settings.userId ? `${settings.userId}:${range}:${manualSyncTick}` : "";
@@ -197,7 +185,7 @@ export function DashboardClient() {
   useEffect(() => {
     if (!bundle || loading) return;
     return runDashboardChoreography(contentRef.current, true);
-  }, [bundle, loading, resolvedTab, visibleKey]);
+  }, [bundle, loading, visibleKey]);
 
   function handleOnboardingComplete(userId: string) {
     saveSettings({ ...settings, userId });
@@ -375,58 +363,14 @@ export function DashboardClient() {
                   onPlayPreview={setPreviewTrack}
                 />
 
-                {/* Section View Switcher */}
-                <div className="flex flex-wrap items-center gap-2 border-y border-white/10 py-3">
-                  <div
-                    role="tablist"
-                    aria-label="Chart sections"
-                    className="flex flex-wrap items-center gap-2"
-                  >
-                    <button
-                      type="button"
-                      role="tab"
-                      aria-selected={resolvedTab === "all"}
-                      onClick={() => setActiveTab("all")}
-                      className={`rounded-full px-4 py-2 text-sm font-semibold transition cursor-pointer ${
-                        resolvedTab === "all"
-                          ? "bg-white text-black"
-                          : "bg-[var(--bg-card)] text-[var(--text-secondary)] hover:bg-[var(--bg-card-hover)] hover:text-white"
-                      }`}
-                    >
-                      Overview
-                    </button>
-                    {visibleSections.map((key) => {
-                      const active = resolvedTab === key;
-                      return (
-                        <button
-                          key={key}
-                          type="button"
-                          role="tab"
-                          aria-selected={active}
-                          onClick={() => setActiveTab(key)}
-                          className={`rounded-full px-4 py-2 text-sm font-semibold transition cursor-pointer ${
-                            active
-                              ? "bg-white text-black"
-                              : "bg-[var(--bg-card)] text-[var(--text-secondary)] hover:bg-[var(--bg-card-hover)] hover:text-white"
-                          }`}
-                        >
-                          {SECTION_LABELS[key]}
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
-
                 {/* Ordered Visible Sections */}
                 {visibleSections.length === 0 ? (
                   <SectionEmptyCard
                     title="All chart sections are hidden"
                     message="Open Settings to re-enable Artists, Tracks, Albums, or Genres."
                   />
-                ) : resolvedTab === "all" ? (
-                  visibleSections.map((key) => renderSection(key, false))
                 ) : (
-                  renderSection(resolvedTab, true)
+                  visibleSections.map((key) => renderSection(key, false))
                 )}
               </>
             )}
