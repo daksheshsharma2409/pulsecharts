@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Pause, Play, Repeat, Volume2, VolumeX, X } from "lucide-react";
+import { Pause, Play, Repeat, SkipBack, SkipForward, Volume2, VolumeX, X } from "lucide-react";
 import { Artwork } from "@/components/Artwork";
 
 export interface PreviewTrackInfo {
@@ -15,10 +15,12 @@ export interface PreviewTrackInfo {
 
 interface AudioPreviewBarProps {
   track: PreviewTrackInfo | null;
+  onNext?: () => void;
+  onPrev?: () => void;
   onClose: () => void;
 }
 
-export function AudioPreviewBar({ track, onClose }: AudioPreviewBarProps) {
+export function AudioPreviewBar({ track, onNext, onPrev, onClose }: AudioPreviewBarProps) {
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const pausedByUserRef = useRef(false);
   const [playing, setPlaying] = useState(false);
@@ -91,7 +93,7 @@ export function AudioPreviewBar({ track, onClose }: AudioPreviewBarProps) {
     <div
       role="region"
       aria-label="Track audio preview"
-      className="fixed bottom-4 left-1/2 z-40 flex w-[calc(100%-2rem)] max-w-md -translate-x-1/2 items-center gap-2.5 rounded-2xl border border-white/15 bg-[#0d1118]/95 p-3 shadow-2xl backdrop-blur-xl"
+      className="fixed bottom-4 left-1/2 z-40 flex w-[calc(100%-2rem)] max-w-lg -translate-x-1/2 items-center gap-2 rounded-2xl border border-white/15 bg-[#0d1118]/95 p-3 shadow-2xl backdrop-blur-xl"
     >
       <audio
         ref={audioRef}
@@ -106,7 +108,10 @@ export function AudioPreviewBar({ track, onClose }: AudioPreviewBarProps) {
           if (el.duration) setProgress((el.currentTime / el.duration) * 100);
         }}
         onEnded={() => {
-          if (!isLooping) {
+          if (isLooping) return;
+          if (onNext) {
+            onNext();
+          } else {
             setPlaying(false);
             setProgress(0);
           }
@@ -125,6 +130,39 @@ export function AudioPreviewBar({ track, onClose }: AudioPreviewBarProps) {
           />
         </div>
       </div>
+
+      {onPrev && (
+        <button
+          type="button"
+          onClick={onPrev}
+          aria-label="Previous track"
+          title="Previous track"
+          className="hidden sm:inline-flex rounded-full p-1.5 text-[var(--text-secondary)] hover:bg-white/10 hover:text-white cursor-pointer"
+        >
+          <SkipBack className="h-4 w-4" />
+        </button>
+      )}
+
+      <button
+        type="button"
+        onClick={togglePlay}
+        aria-label={playing ? "Pause preview" : "Play preview"}
+        className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[var(--accent)] text-black hover:brightness-110 cursor-pointer"
+      >
+        {playing ? <Pause className="h-4 w-4" /> : <Play className="h-4 w-4 translate-x-0.5" />}
+      </button>
+
+      {onNext && (
+        <button
+          type="button"
+          onClick={onNext}
+          aria-label="Next track"
+          title="Next track"
+          className="rounded-full p-1.5 text-[var(--text-secondary)] hover:bg-white/10 hover:text-white cursor-pointer"
+        >
+          <SkipForward className="h-4 w-4" />
+        </button>
+      )}
 
       <button
         type="button"
@@ -154,14 +192,6 @@ export function AudioPreviewBar({ track, onClose }: AudioPreviewBarProps) {
         {muted ? <VolumeX className="h-4 w-4" /> : <Volume2 className="h-4 w-4" />}
       </button>
 
-      <button
-        type="button"
-        onClick={togglePlay}
-        aria-label={playing ? "Pause preview" : "Play preview"}
-        className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[var(--accent)] text-black hover:brightness-110 cursor-pointer"
-      >
-        {playing ? <Pause className="h-4 w-4" /> : <Play className="h-4 w-4 translate-x-0.5" />}
-      </button>
       <button
         type="button"
         onClick={() => {

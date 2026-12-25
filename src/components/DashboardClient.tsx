@@ -70,30 +70,46 @@ export function DashboardClient() {
   const fetchedAt = result.fetchedAt;
   const error = result.key === activeKey ? result.error : null;
 
-  const firstPlayableTrack = bundle?.tracks.find((item) =>
-    Boolean(item.track.spotifyPreview ?? item.track.appleMusicPreview),
-  );
+  const playableTracks = useMemo<PreviewTrackInfo[]>(() => {
+    if (!bundle?.tracks) return [];
+    const list: PreviewTrackInfo[] = [];
+    for (const item of bundle.tracks) {
+      const url = item.track.spotifyPreview ?? item.track.appleMusicPreview;
+      if (!url) continue;
+      list.push({
+        id: item.track.id,
+        name: item.track.name,
+        artistNames:
+          item.track.artists.map((a) => a.name).join(", ") || "Unknown Artist",
+        image: item.track.albums?.[0]?.image ?? null,
+        previewUrl: url,
+        loop: false,
+      });
+    }
+    return list;
+  }, [bundle]);
+
   const autoTopTrack = useMemo<PreviewTrackInfo | null>(() => {
-    if (previewDismissed || !firstPlayableTrack) return null;
-    const url =
-      firstPlayableTrack.track.spotifyPreview ?? firstPlayableTrack.track.appleMusicPreview;
-    if (!url) return null;
-    return {
-      id: firstPlayableTrack.track.id,
-      name: firstPlayableTrack.track.name,
-      artistNames:
-        firstPlayableTrack.track.artists.map((a) => a.name).join(", ") || "Unknown Artist",
-      image: firstPlayableTrack.track.albums?.[0]?.image ?? null,
-      previewUrl: url,
-      loop: true,
-    };
-  }, [previewDismissed, firstPlayableTrack]);
+    if (previewDismissed || playableTracks.length === 0) return null;
+    return { ...playableTracks[0], loop: true };
+  }, [previewDismissed, playableTracks]);
 
   const previewTrack = manualPreview ?? autoTopTrack;
 
   function handleSelectPreview(track: PreviewTrackInfo) {
     setPreviewDismissed(false);
-    setManualPreview(track);
+    setManualPreview({ ...track, loop: false });
+  }
+
+  function stepTrack(delta: 1 | -1) {
+    if (playableTracks.length === 0) return;
+    const currentIdx = previewTrack
+      ? playableTracks.findIndex((t) => t.id === previewTrack.id)
+      : -1;
+    const baseIdx = currentIdx >= 0 ? currentIdx : 0;
+    const nextIdx =
+      (baseIdx + delta + playableTracks.length) % playableTracks.length;
+    handleSelectPreview(playableTracks[nextIdx]);
   }
 
   useEffect(() => {
@@ -422,6 +438,8 @@ export function DashboardClient() {
 
       <AudioPreviewBar
         track={previewTrack}
+        onNext={playableTracks.length > 1 ? () => stepTrack(1) : undefined}
+        onPrev={playableTracks.length > 1 ? () => stepTrack(-1) : undefined}
         onClose={() => {
           setManualPreview(null);
           setPreviewDismissed(true);
