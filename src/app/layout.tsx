@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Analytics } from "@vercel/analytics/next";
 import { JetBrains_Mono, Outfit, Plus_Jakarta_Sans } from "next/font/google";
 import {
   OG_IMAGE_HEIGHT,
@@ -89,6 +90,7 @@ export default function RootLayout({
           suppressHydrationWarning
         />
         {children}
+        <Analytics />
       </body>
     </html>
   );
