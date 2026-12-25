@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { ArrowUpRight, Clock3, Disc3, Headphones, Play, Radio, Sparkles, Users } from "lucide-react";
+import { ArrowLeftRight, ArrowUpRight, Clock3, Disc3, Headphones, Play, Radio, Sparkles, Users } from "lucide-react";
 import { Artwork } from "@/components/Artwork";
 import type { PreviewTrackInfo } from "@/components/AudioPreviewBar";
 import { SectionEmptyCard } from "@/components/StateCards";
@@ -46,6 +46,7 @@ export function StatsOverview({
   onPlayPreview,
 }: StatsOverviewProps) {
   const [tilt, setTilt] = useState({ rx: 0, ry: 0 });
+  const [showArtistPrimary, setShowArtistPrimary] = useState(false);
   const listening = formatListeningTime(stats?.durationMs ?? stats?.playedMs?.sum);
   const totalHours = Math.floor((stats?.durationMs ?? stats?.playedMs?.sum ?? 0) / 3_600_000);
   const activeRangeMeta =
@@ -99,7 +100,7 @@ export function StatsOverview({
       className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-stretch"
     >
       {/* Left: High-Contrast Summary + 2x2 Big Metric Cards */}
-      <div data-reveal className="flex flex-col justify-between gap-6 lg:col-span-7">
+      <div data-reveal className="flex flex-col justify-between gap-6 lg:col-span-8">
         <div className="space-y-4">
           <div className="flex flex-wrap items-center gap-3.5">
             <Artwork
@@ -226,14 +227,18 @@ export function StatsOverview({
           transform: `perspective(1000px) rotateX(${tilt.rx}deg) rotateY(${tilt.ry}deg)`,
           transition: "transform 0.18s ease-out",
         }}
-        className={`studio-card flex flex-col justify-between overflow-hidden lg:col-span-5 ${
+        className={`studio-card flex flex-col justify-between overflow-hidden lg:col-span-4 ${
           isLiveCurrent ? "border-[var(--accent)]/40" : ""
         }`}
       >
-        <div className="relative h-64 w-full overflow-hidden bg-[var(--bg-well)] sm:h-72">
+        <div className="relative aspect-square w-full overflow-hidden bg-[var(--bg-well)]">
           <Artwork
-            src={featuredCover}
-            alt={featuredAlbum?.name ?? spotlightTrack?.name ?? "Featured Album"}
+            src={showArtistPrimary ? (primaryArtist?.image ?? featuredCover) : featuredCover}
+            alt={
+              showArtistPrimary
+                ? artistNames
+                : (featuredAlbum?.name ?? spotlightTrack?.name ?? "Featured Album")
+            }
             size={640}
             fill
             rounded="none"
@@ -262,6 +267,23 @@ export function StatsOverview({
               </span>
             )}
           </div>
+
+          {primaryArtist && spotlightTrack && (
+            <button
+              type="button"
+              onClick={() => setShowArtistPrimary((v) => !v)}
+              aria-label={
+                showArtistPrimary
+                  ? "Show album cover on top"
+                  : "Swap to show artist image on top"
+              }
+              title={showArtistPrimary ? "Show album cover" : "Swap album & artist"}
+              className="absolute bottom-4 left-4 inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-black/75 px-3 py-2 text-xs font-semibold text-white backdrop-blur-md transition hover:border-[var(--accent)] hover:text-[var(--accent)] cursor-pointer"
+            >
+              <ArrowLeftRight className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>{showArtistPrimary ? "Album" : "Artist"}</span>
+            </button>
+          )}
 
           {trackPreviewUrl && spotlightTrack && (
             <button
@@ -298,7 +320,14 @@ export function StatsOverview({
 
         <div className="flex flex-col gap-3.5 bg-[var(--bg-well)] p-5">
           <div className="min-w-0">
-            {spotlightTrack ? (
+            {showArtistPrimary && primaryArtist ? (
+              <Link
+                href={`/artists/${primaryArtist.id}`}
+                className="block truncate font-display text-xl font-bold text-white hover:text-[var(--accent)] transition"
+              >
+                {artistNames}
+              </Link>
+            ) : spotlightTrack ? (
               <Link
                 href={`/tracks/${spotlightTrack.id}`}
                 className="block truncate font-display text-xl font-bold text-white hover:text-[var(--accent)] transition"
@@ -340,31 +369,53 @@ export function StatsOverview({
             </div>
           )}
 
-          {primaryArtist && (
+          {showArtistPrimary && spotlightTrack ? (
             <Link
-              href={`/artists/${primaryArtist.id}`}
+              href={`/tracks/${spotlightTrack.id}`}
               className="flex items-center justify-between gap-3 rounded-xl border border-white/10 bg-[var(--bg-card)] px-3.5 py-2.5 hover:border-[var(--accent)]/60 transition"
             >
               <div className="flex items-center gap-3 min-w-0">
                 <Artwork
-                  src={primaryArtist.image}
-                  alt={primaryArtist.name}
+                  src={featuredCover}
+                  alt={spotlightTrack.name}
                   size={40}
-                  rounded="full"
+                  rounded="lg"
                 />
                 <div className="min-w-0">
                   <div className="truncate text-sm font-bold text-white">
-                    {artistNames}
+                    {spotlightTrack.name}
                   </div>
-                  {!isLiveCurrent && topArtist && topArtist.artist.id !== primaryArtist.id && (
-                    <div className="truncate text-xs text-[var(--text-secondary)]">
-                      Top artist overall: {topArtist.artist.name}
-                    </div>
-                  )}
                 </div>
               </div>
               <ArrowUpRight className="h-4 w-4 shrink-0 text-[var(--accent)]" aria-hidden="true" />
             </Link>
+          ) : (
+            primaryArtist && (
+              <Link
+                href={`/artists/${primaryArtist.id}`}
+                className="flex items-center justify-between gap-3 rounded-xl border border-white/10 bg-[var(--bg-card)] px-3.5 py-2.5 hover:border-[var(--accent)]/60 transition"
+              >
+                <div className="flex items-center gap-3 min-w-0">
+                  <Artwork
+                    src={primaryArtist.image}
+                    alt={primaryArtist.name}
+                    size={40}
+                    rounded="full"
+                  />
+                  <div className="min-w-0">
+                    <div className="truncate text-sm font-bold text-white">
+                      {artistNames}
+                    </div>
+                    {!isLiveCurrent && topArtist && topArtist.artist.id !== primaryArtist.id && (
+                      <div className="truncate text-xs text-[var(--text-secondary)]">
+                        Top artist overall: {topArtist.artist.name}
+                      </div>
+                    )}
+                  </div>
+                </div>
+                <ArrowUpRight className="h-4 w-4 shrink-0 text-[var(--accent)]" aria-hidden="true" />
+              </Link>
+            )
           )}
         </div>
       </div>
