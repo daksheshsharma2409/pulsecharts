@@ -25,6 +25,7 @@ interface StatsOverviewProps {
   topTrack: TopTrackItem | null;
   topAlbum: TopAlbumItem | null;
   currentStream: CurrentStreamItem | null;
+  currentProgressMs: number | null;
   syncingCurrent: boolean;
   currentCooldownSeconds: number;
   onSyncCurrent: () => void;
@@ -41,6 +42,7 @@ export function StatsOverview({
   topTrack,
   topAlbum,
   currentStream,
+  currentProgressMs,
   syncingCurrent,
   currentCooldownSeconds,
   onSyncCurrent,
@@ -89,6 +91,12 @@ export function StatsOverview({
     ? (primaryArtist?.image ?? featuredCover)
     : featuredCover;
 
+  const liveDurationMs = isLiveCurrent ? currentStream?.track.durationMs ?? null : null;
+  const liveProgressPct =
+    isLiveCurrent && liveDurationMs && currentProgressMs != null
+      ? Math.min(100, Math.max(0, Math.round((currentProgressMs / liveDurationMs) * 100)))
+      : 0;
+
   function handlePointerMove(e: React.PointerEvent<HTMLDivElement>) {
     const rect = e.currentTarget.getBoundingClientRect();
     const nx = (e.clientX - rect.left) / rect.width - 0.5;
@@ -102,7 +110,7 @@ export function StatsOverview({
       className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-stretch"
     >
       {/* Left: High-Contrast Summary + 2x2 Big Metric Cards */}
-      <div data-reveal className="flex flex-col justify-start gap-6 lg:col-span-7">
+      <div data-reveal className="flex flex-col justify-start gap-7 lg:col-span-7">
         <div className="space-y-4">
           <div className="flex flex-wrap items-center gap-3.5">
             <Artwork
@@ -147,7 +155,7 @@ export function StatsOverview({
 
         {stats ? (
           <div className="grid grid-cols-2 gap-4">
-            <div className="studio-card p-5">
+            <div className="studio-card p-5 sm:p-6">
               <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
                 <Clock3 className="h-4 w-4 text-[var(--accent)]" aria-hidden="true" />
                 Listening Time
@@ -160,7 +168,7 @@ export function StatsOverview({
               </div>
             </div>
 
-            <div className="studio-card p-5">
+            <div className="studio-card p-5 sm:p-6">
               <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
                 <Headphones className="h-4 w-4 text-[var(--accent)]" aria-hidden="true" />
                 Total Streams
@@ -176,7 +184,7 @@ export function StatsOverview({
               </div>
             </div>
 
-            <div className="studio-card p-5">
+            <div className="studio-card p-5 sm:p-6">
               <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
                 <Users className="h-4 w-4 text-[var(--accent-secondary)]" aria-hidden="true" />
                 Unique Artists
@@ -192,7 +200,7 @@ export function StatsOverview({
               </div>
             </div>
 
-            <div className="studio-card p-5">
+            <div className="studio-card p-5 sm:p-6">
               <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
                 <Disc3 className="h-4 w-4 text-[var(--accent-secondary)]" aria-hidden="true" />
                 Tracks &amp; Albums
@@ -300,7 +308,7 @@ export function StatsOverview({
             </div>
           </div>
 
-          <div className="relative z-10 mx-auto w-40 sm:w-52 aspect-square overflow-hidden rounded-xl bg-[var(--bg-card)] shadow-[0_20px_44px_rgba(0,0,0,0.65)] ring-1 ring-white/15">
+          <div className="relative z-10 mx-auto w-52 sm:w-[264px] aspect-square overflow-hidden rounded-xl bg-[var(--bg-card)] shadow-[0_20px_44px_rgba(0,0,0,0.65)] ring-1 ring-white/15">
             <Artwork
               src={activeCover}
               alt={
@@ -400,6 +408,21 @@ export function StatsOverview({
               </Link>
             )}
           </div>
+
+          {isLiveCurrent && liveDurationMs != null && (
+            <div className="space-y-1.5">
+              <div className="h-1.5 w-full overflow-hidden rounded-full bg-white/10">
+                <div
+                  className="h-full rounded-full bg-[var(--accent)] transition-all duration-500"
+                  style={{ width: `${liveProgressPct}%` }}
+                />
+              </div>
+              <div className="flex items-center justify-between font-mono-num text-xs text-[var(--text-muted)]">
+                <span>{formatDurationMs(currentProgressMs)}</span>
+                <span>{formatDurationMs(liveDurationMs)}</span>
+              </div>
+            </div>
+          )}
 
           {showArtistPrimary && spotlightTrack ? (
             <Link

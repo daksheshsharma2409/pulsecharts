@@ -43,6 +43,7 @@ export function useCurrentStream(
   });
   const [localSyncTick, setLocalSyncTick] = useState(0);
   const [syncingCurrent, setSyncingCurrent] = useState(false);
+  const [nowMs, setNowMs] = useState(() => Date.now());
   const lastSyncTickRef = useRef(0);
 
   const syncCurrent = useCallback(() => {
@@ -91,6 +92,7 @@ export function useCurrentStream(
           fetchedAt: cached.fetchedAt,
           settled: true,
         });
+        setNowMs(Date.now());
         const remainingCooldown = Math.max(
           MIN_POLL_MS,
           computeNextPollDelay(cached.item) - (Date.now() - cached.fetchedAt),
@@ -113,6 +115,7 @@ export function useCurrentStream(
         const ts = writeCachedCurrentStream(userId, item);
         lastCheckedAt = ts;
         setState({ userId, item, fetchedAt: ts, settled: true });
+        setNowMs(ts);
         scheduleNext(computeNextPollDelay(item));
       } catch (err) {
         if (cancelled || (err instanceof Error && err.name === "AbortError")) return;
@@ -160,10 +163,32 @@ export function useCurrentStream(
 
   const activeItem = state.userId === userId ? state.item : null;
   const activeSettled = enabled && Boolean(userId.trim()) ? state.userId === userId && state.settled : true;
+  const isPlaying = Boolean(activeItem?.isPlaying && activeItem.track);
+
+  useEffect(() => {
+    if (!isPlaying) return;
+    const id = window.setInterval(() => {
+      if (document.visibilityState === "visible") {
+        setNowMs(Date.now());
+      }
+    }, 1000);
+    return () => window.clearInterval(id);
+  }, [isPlaying]);
+
+  let currentProgressMs: number | null = null;
+  if (isPlaying && activeItem?.progressMs != null) {
+    const elapsedSinceFetch = Math.max(0, nowMs - state.fetchedAt);
+    const rawProgress = activeItem.progressMs + elapsedSinceFetch;
+    currentProgressMs =
+      activeItem.track.durationMs != null
+        ? Math.min(activeItem.track.durationMs, rawProgress)
+        : rawProgress;
+  }
 
   return {
     currentStream: activeItem,
     currentSettled: activeSettled,
+    currentProgressMs,
     syncingCurrent,
     syncCurrent,
   };

@@ -101,7 +101,13 @@ export function DashboardClient() {
     resetCooldown: resetCurrentSyncCooldown,
   } = useCooldown(6);
 
-  const { currentStream, currentSettled, syncingCurrent, syncCurrent } = useCurrentStream(
+  const {
+    currentStream,
+    currentSettled,
+    currentProgressMs,
+    syncingCurrent,
+    syncCurrent,
+  } = useCurrentStream(
     settings.userId,
     hydrated && Boolean(settings.userId),
     manualSyncTick,
@@ -541,6 +547,7 @@ export function DashboardClient() {
                   topTrack={bundle.tracks[0] ?? null}
                   topAlbum={bundle.albums[0] ?? null}
                   currentStream={currentStream}
+                  currentProgressMs={currentProgressMs}
                   syncingCurrent={syncingCurrent}
                   currentCooldownSeconds={currentSyncCooldown}
                   onSyncCurrent={handleSyncCurrent}
