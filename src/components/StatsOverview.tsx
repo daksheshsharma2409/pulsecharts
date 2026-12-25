@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { ArrowLeftRight, ArrowUpRight, Clock3, Disc3, Headphones, Play, Radio, Sparkles, Users } from "lucide-react";
+import { ArrowLeftRight, ArrowUpRight, Clock3, Disc3, Headphones, Play, Radio, RefreshCw, Sparkles, Users } from "lucide-react";
 import { Artwork } from "@/components/Artwork";
 import type { PreviewTrackInfo } from "@/components/AudioPreviewBar";
 import { SectionEmptyCard } from "@/components/StateCards";
@@ -25,6 +25,8 @@ interface StatsOverviewProps {
   topTrack: TopTrackItem | null;
   topAlbum: TopAlbumItem | null;
   currentStream: CurrentStreamItem | null;
+  syncingCurrent: boolean;
+  onSyncCurrent: () => void;
   range: StatsRange;
   activeTrackId: number | null;
   isAudioPlaying: boolean;
@@ -38,6 +40,8 @@ export function StatsOverview({
   topTrack,
   topAlbum,
   currentStream,
+  syncingCurrent,
+  onSyncCurrent,
   range,
   activeTrackId,
   isAudioPlaying,
@@ -252,15 +256,31 @@ export function StatsOverview({
               )}
             </span>
 
-            {isLiveCurrent && (currentStream?.deviceName || currentStream?.platform) ? (
-              <span className="max-w-[55%] truncate rounded-full bg-black/70 px-3 py-1 text-xs text-[var(--text-secondary)] backdrop-blur-md">
-                {currentStream.deviceName || currentStream.platform}
-              </span>
-            ) : (
-              <span className="rounded-full bg-black/60 px-3 py-1 text-xs text-[var(--text-secondary)] backdrop-blur-md">
-                {activeRangeMeta.label}
-              </span>
-            )}
+            <div className="flex min-w-0 items-center justify-end gap-1.5">
+              {isLiveCurrent && (currentStream?.deviceName || currentStream?.platform) ? (
+                <span className="max-w-[160px] truncate rounded-full bg-black/70 px-3 py-1 text-xs text-[var(--text-secondary)] backdrop-blur-md">
+                  {currentStream.deviceName || currentStream.platform}
+                </span>
+              ) : (
+                <span className="rounded-full bg-black/60 px-3 py-1 text-xs text-[var(--text-secondary)] backdrop-blur-md">
+                  {activeRangeMeta.label}
+                </span>
+              )}
+
+              <button
+                type="button"
+                onClick={onSyncCurrent}
+                disabled={syncingCurrent}
+                aria-label="Sync current song"
+                title="Sync current song"
+                className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-white/15 bg-black/75 text-[var(--text-secondary)] backdrop-blur-md transition hover:border-[var(--accent)] hover:text-white disabled:opacity-50 cursor-pointer"
+              >
+                <RefreshCw
+                  className={`h-3.5 w-3.5 ${syncingCurrent ? "animate-spin text-[var(--accent)]" : ""}`}
+                  aria-hidden="true"
+                />
+              </button>
+            </div>
           </div>
 
           <div className="relative z-10 mx-auto w-40 sm:w-52 aspect-square overflow-hidden rounded-xl bg-[var(--bg-card)] shadow-[0_20px_44px_rgba(0,0,0,0.65)] ring-1 ring-white/15">

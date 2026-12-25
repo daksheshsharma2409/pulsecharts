@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { fetchCurrentStream } from "@/lib/statsfm";
 import {
   CURRENT_COOLDOWN_MS,
@@ -41,13 +41,21 @@ export function useCurrentStream(
     fetchedAt: 0,
     settled: false,
   });
-  const lastManualTickRef = useRef(0);
+  const [localSyncTick, setLocalSyncTick] = useState(0);
+  const [syncingCurrent, setSyncingCurrent] = useState(false);
+  const lastSyncTickRef = useRef(0);
+
+  const syncCurrent = useCallback(() => {
+    if (!enabled || !userId.trim()) return;
+    setLocalSyncTick((t) => t + 1);
+  }, [enabled, userId]);
 
   useEffect(() => {
     if (!enabled || !userId.trim()) return;
 
-    const isManual = manualSyncTick !== lastManualTickRef.current;
-    lastManualTickRef.current = manualSyncTick;
+    const combinedTick = manualSyncTick + localSyncTick;
+    const isManual = combinedTick !== lastSyncTickRef.current;
+    lastSyncTickRef.current = combinedTick;
 
     let cancelled = false;
     let timerId: number | null = null;
@@ -94,6 +102,9 @@ export function useCurrentStream(
       inFlight?.abort();
       const controller = new AbortController();
       inFlight = controller;
+      if (force) {
+        setSyncingCurrent(true);
+      }
 
       try {
         const item = await fetchCurrentStream(userId, controller.signal);
@@ -115,6 +126,10 @@ export function useCurrentStream(
           settled: true,
         }));
         scheduleNext(backoff);
+      } finally {
+        if (!cancelled && inFlight === controller) {
+          setSyncingCurrent(false);
+        }
       }
     };
 
@@ -141,7 +156,7 @@ export function useCurrentStream(
       inFlight?.abort();
       document.removeEventListener("visibilitychange", handleVisibilityChange);
     };
-  }, [userId, enabled, manualSyncTick]);
+  }, [userId, enabled, manualSyncTick, localSyncTick]);
 
   const activeItem = state.userId === userId ? state.item : null;
   const activeSettled = enabled && Boolean(userId.trim()) ? state.userId === userId && state.settled : true;
@@ -149,5 +164,7 @@ export function useCurrentStream(
   return {
     currentStream: activeItem,
     currentSettled: activeSettled,
+    syncingCurrent,
+    syncCurrent,
   };
 }
