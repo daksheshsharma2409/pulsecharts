@@ -85,6 +85,8 @@ src/
 │   └── TopTracksSection.tsx    # Ranked tracks list with preview triggers
 ├── constants/
 │   └── seo.ts                  # Site name, base URL, and default metadata
+├── hooks/
+│   └── useCurrentStream.ts     # Adaptive rate-limit-safe /streams/current polling
 ├── lib/
 │   ├── format.ts               # Duration, number, date, and indicator formatters
 │   ├── motion.ts               # Anime.js timelines and scroll observers
@@ -109,6 +111,7 @@ src/
 | `/users/{userId}/top/albums?range={range}` | Ranked top albums, stream counts, listening time |
 | `/users/{userId}/top/genres?range={range}` | Top genres and preview artists |
 | `/users/{userId}/streams/recent` | Recently played tracks (auto-fetched every 3 minutes) |
+| `/users/{userId}/streams/current` | Currently playing track with adaptive track-end polling |
 | `/artists/{id}`, `/artists/{id}/tracks`, `/artists/{id}/albums` | Artist dossier data |
 | `/tracks/{id}` | Individual track details |
 | `/albums/{id}`, `/albums/{id}/tracks` | Album metadata and tracklist |
@@ -119,6 +122,7 @@ src/
 - `spotify_charts_settings_v1`: Default range, section order, and hidden sections.
 - `pulsecharts_cache_v1:<userId>:<range>`: Cached dashboard payload and `fetchedAt` timestamp (`30 * 60 * 1000` ms TTL).
 - `pulsecharts_recent_v1:<userId>`: Cached recently played tracks and `fetchedAt` timestamp (`3 * 60 * 1000` ms TTL).
+- `pulsecharts_current_v1:<userId>`: Short-lived cooldown cache (`15` seconds) for `/streams/current` to avoid duplicate bursts on reloads.
 
 ## Environment Variables
 
