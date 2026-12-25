@@ -64,6 +64,18 @@ export const metadata: Metadata = {
   other: {
     "darkreader-lock": "lock",
   },
+  icons: {
+    icon: [
+      { url: "/favicon.ico" },
+      { url: "/favicon.svg", type: "image/svg+xml" },
+      { url: "/favicon-96x96.png", sizes: "96x96", type: "image/png" },
+    ],
+    shortcut: "/favicon.ico",
+    apple: "/apple-touch-icon.png",
+  },
+  appleWebApp: {
+    title: SITE_NAME,
+  },
   manifest: "/manifest.webmanifest",
 };
 
