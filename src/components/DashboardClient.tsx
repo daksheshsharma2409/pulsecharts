@@ -13,6 +13,7 @@ import { TopAlbumsSection } from "@/components/TopAlbumsSection";
 import { TopArtistsSection } from "@/components/TopArtistsSection";
 import { TopGenresSection } from "@/components/TopGenresSection";
 import { TopTracksSection } from "@/components/TopTracksSection";
+import { useCurrentStream } from "@/hooks/useCurrentStream";
 import { runDashboardChoreography } from "@/lib/motion";
 import { fetchDashboardBundle, fetchRecentStreams } from "@/lib/statsfm";
 import {
@@ -88,6 +89,13 @@ export function DashboardClient() {
   const fetchedAt = result.fetchedAt;
   const error = result.key === activeKey ? result.error : null;
 
+  const { currentStream, currentSettled, currentProgressMs } = useCurrentStream(
+    settings.userId,
+    hydrated && Boolean(settings.userId),
+    manualSyncTick,
+  );
+  const isLiveCurrent = Boolean(currentStream?.isPlaying && currentStream.track);
+
   const playableTracks = useMemo<PreviewTrackInfo[]>(() => {
     if (!bundle?.tracks) return [];
     const list: PreviewTrackInfo[] = [];
@@ -108,9 +116,11 @@ export function DashboardClient() {
   }, [bundle]);
 
   const autoTopTrack = useMemo<PreviewTrackInfo | null>(() => {
-    if (previewDismissed || playableTracks.length === 0) return null;
+    if (!currentSettled || isLiveCurrent || previewDismissed || playableTracks.length === 0) {
+      return null;
+    }
     return { ...playableTracks[0], loop: true };
-  }, [previewDismissed, playableTracks]);
+  }, [currentSettled, isLiveCurrent, previewDismissed, playableTracks]);
 
   const previewTrack = manualPreview ?? autoTopTrack;
 
@@ -493,6 +503,8 @@ export function DashboardClient() {
                   topArtist={bundle.artists[0] ?? null}
                   topTrack={bundle.tracks[0] ?? null}
                   topAlbum={bundle.albums[0] ?? null}
+                  currentStream={currentStream}
+                  currentProgressMs={currentProgressMs}
                   range={range}
                   activeTrackId={previewTrack?.id ?? null}
                   isAudioPlaying={isAudioPlaying}

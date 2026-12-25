@@ -183,6 +183,15 @@ export interface RecentStreamItem {
   contextId: string | null;
 }
 
+export interface CurrentStreamItem {
+  date: string | null;
+  isPlaying: boolean;
+  progressMs: number | null;
+  deviceName: string | null;
+  platform: string | null;
+  track: StatsFmTrack;
+}
+
 export interface DashboardBundle {
   user: StatsFmUser | null;
   stats: StreamStats | null;

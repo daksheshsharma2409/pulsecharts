@@ -1,4 +1,5 @@
 import type {
+  CurrentStreamItem,
   DashboardBundle,
   RecentStreamItem,
   StatsFmAlbum,
@@ -140,6 +141,18 @@ export async function fetchRecentStreams(
     signal,
   );
   return Array.isArray(data?.items) ? data.items.filter((i) => Boolean(i?.track)) : [];
+}
+
+export async function fetchCurrentStream(
+  userId: string,
+  signal?: AbortSignal,
+): Promise<CurrentStreamItem | null> {
+  if (!userId.trim()) return null;
+  const data = await fetchJson<{ item?: CurrentStreamItem | null }>(
+    `/users/${cleanUserId(userId)}/streams/current`,
+    signal,
+  );
+  return data?.item?.track ? data.item : null;
 }
 
 export async function fetchDashboardBundle(

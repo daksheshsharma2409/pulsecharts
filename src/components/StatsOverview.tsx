@@ -2,13 +2,14 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { ArrowUpRight, Clock3, Disc3, Headphones, Play, Sparkles, Users } from "lucide-react";
+import { ArrowUpRight, Clock3, Disc3, Headphones, Play, Radio, Sparkles, Users } from "lucide-react";
 import { Artwork } from "@/components/Artwork";
 import type { PreviewTrackInfo } from "@/components/AudioPreviewBar";
 import { SectionEmptyCard } from "@/components/StateCards";
 import { formatDurationMs, formatListeningTime } from "@/lib/format";
 import {
   RANGE_OPTIONS,
+  type CurrentStreamItem,
   type StatsFmUser,
   type StatsRange,
   type StreamStats,
@@ -23,6 +24,8 @@ interface StatsOverviewProps {
   topArtist: TopArtistItem | null;
   topTrack: TopTrackItem | null;
   topAlbum: TopAlbumItem | null;
+  currentStream: CurrentStreamItem | null;
+  currentProgressMs: number | null;
   range: StatsRange;
   activeTrackId: number | null;
   isAudioPlaying: boolean;
@@ -35,6 +38,8 @@ export function StatsOverview({
   topArtist,
   topTrack,
   topAlbum,
+  currentStream,
+  currentProgressMs,
   range,
   activeTrackId,
   isAudioPlaying,
@@ -42,24 +47,44 @@ export function StatsOverview({
 }: StatsOverviewProps) {
   const [tilt, setTilt] = useState({ rx: 0, ry: 0 });
   const listening = formatListeningTime(stats?.durationMs ?? stats?.playedMs?.sum);
-  const trackPreviewUrl =
-    topTrack?.track.spotifyPreview ?? topTrack?.track.appleMusicPreview ?? null;
   const totalHours = Math.floor((stats?.durationMs ?? stats?.playedMs?.sum ?? 0) / 3_600_000);
   const activeRangeMeta =
     RANGE_OPTIONS.find((opt) => opt.value === range) ?? RANGE_OPTIONS[1];
 
-  const featuredAlbum = topTrack?.track.albums?.[0] ?? topAlbum?.album ?? null;
+  const isLiveCurrent = Boolean(currentStream?.isPlaying && currentStream.track);
+  const spotlightTrack = isLiveCurrent ? currentStream!.track : topTrack?.track ?? null;
+
+  const featuredAlbum = isLiveCurrent
+    ? currentStream!.track.albums?.[0] ?? null
+    : topTrack?.track.albums?.[0] ?? topAlbum?.album ?? null;
+
   const featuredCover =
-    featuredAlbum?.image ?? topAlbum?.album.image ?? topArtist?.artist.image ?? null;
-  const primaryArtist = topTrack?.track.artists?.[0] ?? topArtist?.artist ?? null;
+    featuredAlbum?.image ??
+    spotlightTrack?.artists?.[0]?.image ??
+    (!isLiveCurrent ? topArtist?.artist.image : null) ??
+    null;
+
+  const primaryArtist = isLiveCurrent
+    ? currentStream!.track.artists?.[0] ?? null
+    : topTrack?.track.artists?.[0] ?? topArtist?.artist ?? null;
+
   const artistNames =
-    topTrack?.track.artists?.map((a) => a.name).join(", ") ||
-    topArtist?.artist.name ||
+    spotlightTrack?.artists?.map((a) => a.name).join(", ") ||
+    (!isLiveCurrent ? topArtist?.artist.name : "") ||
     "Featured Artist";
 
-  const isTopTrackPlaying = Boolean(
-    topTrack && activeTrackId === topTrack.track.id && isAudioPlaying,
+  const trackPreviewUrl =
+    spotlightTrack?.spotifyPreview ?? spotlightTrack?.appleMusicPreview ?? null;
+
+  const isSpotlightPlaying = Boolean(
+    spotlightTrack && activeTrackId === spotlightTrack.id && isAudioPlaying,
   );
+
+  const liveDurationMs = isLiveCurrent ? currentStream?.track.durationMs ?? null : null;
+  const liveProgressPct =
+    isLiveCurrent && liveDurationMs && currentProgressMs != null
+      ? Math.min(100, Math.max(0, Math.round((currentProgressMs / liveDurationMs) * 100)))
+      : 0;
 
   function handlePointerMove(e: React.PointerEvent<HTMLDivElement>) {
     const rect = e.currentTarget.getBoundingClientRect();
@@ -192,7 +217,7 @@ export function StatsOverview({
         )}
       </div>
 
-      {/* Right: Full Album Photo Frame + Integrated Artist Name & Image Below */}
+      {/* Right: Now Playing (when live) OR #1 Rotation Fallback */}
       <div
         data-reveal
         onPointerMove={handlePointerMove}
@@ -201,48 +226,64 @@ export function StatsOverview({
           transform: `perspective(1000px) rotateX(${tilt.rx}deg) rotateY(${tilt.ry}deg)`,
           transition: "transform 0.18s ease-out",
         }}
-        className="studio-card flex flex-col justify-between overflow-hidden lg:col-span-5"
+        className={`studio-card flex flex-col justify-between overflow-hidden lg:col-span-5 ${
+          isLiveCurrent ? "border-[var(--accent)]/40" : ""
+        }`}
       >
-        {/* Full Photo Frame of Featured Album */}
         <div className="relative h-64 w-full overflow-hidden bg-[var(--bg-well)] sm:h-72">
           <Artwork
             src={featuredCover}
-            alt={featuredAlbum?.name ?? topTrack?.track.name ?? "Featured Album"}
+            alt={featuredAlbum?.name ?? spotlightTrack?.name ?? "Featured Album"}
             size={640}
             fill
             rounded="none"
             className="border-0 transition-transform duration-500 hover:scale-[1.03]"
           />
-          <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0f1219] via-transparent to-black/35" />
+          <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0f1219] via-transparent to-black/45" />
 
-          <div className="absolute left-4 top-4 flex items-center gap-2">
+          <div className="absolute left-4 right-4 top-4 flex items-center justify-between gap-2">
             <span className="inline-flex items-center gap-1.5 rounded-full bg-black/75 px-3 py-1 text-xs font-semibold uppercase tracking-wider text-[var(--accent)] backdrop-blur-md">
-              <span className="h-1.5 w-1.5 rounded-full bg-[var(--accent)]" />
-              #1 Rotation
+              {isLiveCurrent ? (
+                <>
+                  <Radio className="h-3.5 w-3.5 animate-pulse" aria-hidden="true" />
+                  Now Playing
+                </>
+              ) : (
+                <>
+                  <span className="h-1.5 w-1.5 rounded-full bg-[var(--accent)]" />
+                  #1 Rotation
+                </>
+              )}
             </span>
+
+            {isLiveCurrent && (currentStream?.deviceName || currentStream?.platform) && (
+              <span className="max-w-[55%] truncate rounded-full bg-black/70 px-3 py-1 text-xs text-[var(--text-secondary)] backdrop-blur-md">
+                {currentStream.deviceName || currentStream.platform}
+              </span>
+            )}
           </div>
 
-          {trackPreviewUrl && topTrack && (
+          {trackPreviewUrl && spotlightTrack && (
             <button
               type="button"
               data-audio-control
               onClick={() =>
                 onPlayPreview({
-                  id: topTrack.track.id,
-                  name: topTrack.track.name,
+                  id: spotlightTrack.id,
+                  name: spotlightTrack.name,
                   artistNames,
                   image: featuredCover,
                   previewUrl: trackPreviewUrl,
                 })
               }
               aria-label={
-                isTopTrackPlaying
-                  ? `Pause preview of ${topTrack.track.name}`
-                  : `Play preview of ${topTrack.track.name}`
+                isSpotlightPlaying
+                  ? `Pause preview of ${spotlightTrack.name}`
+                  : `Play preview of ${spotlightTrack.name}`
               }
               className="absolute bottom-4 right-4 flex h-12 w-12 items-center justify-center rounded-full bg-[var(--accent)] text-black shadow-xl transition hover:scale-105 cursor-pointer"
             >
-              {isTopTrackPlaying ? (
+              {isSpotlightPlaying ? (
                 <span className="inline-flex h-4 items-end gap-0.5">
                   <span className="eq-bar w-0.5 h-4 bg-black" />
                   <span className="eq-bar w-0.5 h-2.5 bg-black" style={{ animationDelay: "0.2s" }} />
@@ -255,15 +296,14 @@ export function StatsOverview({
           )}
         </div>
 
-        {/* Integrated Track/Album Title + Artist Image & Name Directly Below */}
         <div className="flex flex-col gap-3.5 bg-[var(--bg-well)] p-5">
           <div className="min-w-0">
-            {topTrack ? (
+            {spotlightTrack ? (
               <Link
-                href={`/tracks/${topTrack.track.id}`}
+                href={`/tracks/${spotlightTrack.id}`}
                 className="block truncate font-display text-xl font-bold text-white hover:text-[var(--accent)] transition"
               >
-                {topTrack.track.name}
+                {spotlightTrack.name}
               </Link>
             ) : featuredAlbum ? (
               <Link
@@ -273,9 +313,9 @@ export function StatsOverview({
                 {featuredAlbum.name}
               </Link>
             ) : (
-              <span className="text-base font-bold text-white">No #1 track found</span>
+              <span className="text-base font-bold text-white">No track found</span>
             )}
-            {featuredAlbum && topTrack && (
+            {featuredAlbum && spotlightTrack && (
               <Link
                 href={`/albums/${featuredAlbum.id}`}
                 className="mt-0.5 block truncate text-sm text-[var(--text-secondary)] hover:text-white transition"
@@ -284,6 +324,21 @@ export function StatsOverview({
               </Link>
             )}
           </div>
+
+          {isLiveCurrent && liveDurationMs != null && (
+            <div className="space-y-1.5">
+              <div className="h-1.5 w-full overflow-hidden rounded-full bg-white/10">
+                <div
+                  className="h-full rounded-full bg-[var(--accent)] transition-all duration-500"
+                  style={{ width: `${liveProgressPct}%` }}
+                />
+              </div>
+              <div className="flex items-center justify-between font-mono-num text-xs text-[var(--text-muted)]">
+                <span>{formatDurationMs(currentProgressMs)}</span>
+                <span>{formatDurationMs(liveDurationMs)}</span>
+              </div>
+            </div>
+          )}
 
           {primaryArtist && (
             <Link
@@ -301,7 +356,7 @@ export function StatsOverview({
                   <div className="truncate text-sm font-bold text-white">
                     {artistNames}
                   </div>
-                  {topArtist && topArtist.artist.id !== primaryArtist.id && (
+                  {!isLiveCurrent && topArtist && topArtist.artist.id !== primaryArtist.id && (
                     <div className="truncate text-xs text-[var(--text-secondary)]">
                       Top artist overall: {topArtist.artist.name}
                     </div>
