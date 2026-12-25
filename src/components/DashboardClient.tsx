@@ -54,7 +54,8 @@ export function DashboardClient() {
   }>({ key: "", bundle: null, fetchedAt: null, error: null });
 
   const [settingsOpen, setSettingsOpen] = useState(false);
-  const [previewTrack, setPreviewTrack] = useState<PreviewTrackInfo | null>(null);
+  const [manualPreview, setManualPreview] = useState<PreviewTrackInfo | null>(null);
+  const [previewDismissed, setPreviewDismissed] = useState(false);
   const contentRef = useRef<HTMLDivElement>(null);
 
   const visibleSections = settings.sectionOrder.filter(
@@ -68,6 +69,30 @@ export function DashboardClient() {
   const bundle = result.bundle;
   const fetchedAt = result.fetchedAt;
   const error = result.key === activeKey ? result.error : null;
+
+  const firstPlayableTrack = bundle?.tracks.find((item) =>
+    Boolean(item.track.spotifyPreview ?? item.track.appleMusicPreview),
+  );
+  const autoTopTrack: PreviewTrackInfo | null =
+    !previewDismissed && firstPlayableTrack
+      ? {
+          id: firstPlayableTrack.track.id,
+          name: firstPlayableTrack.track.name,
+          artistNames:
+            firstPlayableTrack.track.artists.map((a) => a.name).join(", ") || "Unknown Artist",
+          image: firstPlayableTrack.track.albums?.[0]?.image ?? null,
+          previewUrl: (firstPlayableTrack.track.spotifyPreview ??
+            firstPlayableTrack.track.appleMusicPreview)!,
+          loop: true,
+        }
+      : null;
+
+  const previewTrack = manualPreview ?? autoTopTrack;
+
+  function handleSelectPreview(track: PreviewTrackInfo) {
+    setPreviewDismissed(false);
+    setManualPreview(track);
+  }
 
   useEffect(() => {
     if (!activeKey || !settings.userId) return;
@@ -205,7 +230,8 @@ export function DashboardClient() {
     clearStoredSettings();
     setSelectedRange(null);
     setResult({ key: "", bundle: null, fetchedAt: null, error: null });
-    setPreviewTrack(null);
+    setManualPreview(null);
+    setPreviewDismissed(false);
   }
 
   function triggerManualSync() {
@@ -224,7 +250,7 @@ export function DashboardClient() {
             tracks={bundle.tracks}
             activeTrackId={previewTrack?.id ?? null}
             forceAll={forceAll}
-            onPlayPreview={setPreviewTrack}
+            onPlayPreview={handleSelectPreview}
           />
         );
       case "albums":
@@ -360,7 +386,7 @@ export function DashboardClient() {
                   topAlbum={bundle.albums[0] ?? null}
                   range={range}
                   isPreviewPlaying={Boolean(previewTrack)}
-                  onPlayPreview={setPreviewTrack}
+                  onPlayPreview={handleSelectPreview}
                 />
 
                 {/* Ordered Visible Sections */}
@@ -392,7 +418,13 @@ export function DashboardClient() {
         />
       )}
 
-      <AudioPreviewBar track={previewTrack} onClose={() => setPreviewTrack(null)} />
+      <AudioPreviewBar
+        track={previewTrack}
+        onClose={() => {
+          setManualPreview(null);
+          setPreviewDismissed(true);
+        }}
+      />
     </div>
   );
 }

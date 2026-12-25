@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Pause, Play, Volume2, X } from "lucide-react";
+import { Pause, Play, Repeat, Volume2, X } from "lucide-react";
 import { Artwork } from "@/components/Artwork";
 
 export interface PreviewTrackInfo {
@@ -10,6 +10,7 @@ export interface PreviewTrackInfo {
   artistNames: string;
   image: string | null;
   previewUrl: string;
+  loop?: boolean;
 }
 
 interface AudioPreviewBarProps {
@@ -19,23 +20,44 @@ interface AudioPreviewBarProps {
 
 export function AudioPreviewBar({ track, onClose }: AudioPreviewBarProps) {
   const audioRef = useRef<HTMLAudioElement | null>(null);
+  const pausedByUserRef = useRef(false);
   const [playing, setPlaying] = useState(false);
   const [progress, setProgress] = useState(0);
+  const [loopOverride, setLoopOverride] = useState<{ trackId: number; loop: boolean } | null>(
+    null,
+  );
+
+  const isLooping =
+    track && loopOverride?.trackId === track.id
+      ? loopOverride.loop
+      : Boolean(track?.loop);
 
   useEffect(() => {
     const audio = audioRef.current;
     if (!track || !audio) return;
 
+    pausedByUserRef.current = false;
     audio.src = track.previewUrl;
     audio.volume = 0.65;
-    setProgress(0);
 
-    audio
-      .play()
-      .then(() => setPlaying(true))
-      .catch(() => setPlaying(false));
+    let retryCleanup: (() => void) | undefined;
+
+    audio.play().catch(() => {
+      // Browser blocked unmuted autoplay before first gesture: start automatically on first tap/key
+      const startOnGesture = () => {
+        if (pausedByUserRef.current) return;
+        audio.play().catch(() => {});
+      };
+      window.addEventListener("pointerdown", startOnGesture, { once: true });
+      window.addEventListener("keydown", startOnGesture, { once: true });
+      retryCleanup = () => {
+        window.removeEventListener("pointerdown", startOnGesture);
+        window.removeEventListener("keydown", startOnGesture);
+      };
+    });
 
     return () => {
+      retryCleanup?.();
       audio.pause();
     };
   }, [track]);
@@ -46,10 +68,11 @@ export function AudioPreviewBar({ track, onClose }: AudioPreviewBarProps) {
     const audio = audioRef.current;
     if (!audio) return;
     if (audio.paused) {
-      audio.play().then(() => setPlaying(true)).catch(() => setPlaying(false));
+      pausedByUserRef.current = false;
+      audio.play().catch(() => {});
     } else {
+      pausedByUserRef.current = true;
       audio.pause();
-      setPlaying(false);
     }
   }
 
@@ -61,13 +84,19 @@ export function AudioPreviewBar({ track, onClose }: AudioPreviewBarProps) {
     >
       <audio
         ref={audioRef}
+        loop={isLooping}
+        onLoadStart={() => setProgress(0)}
+        onPlay={() => setPlaying(true)}
+        onPause={() => setPlaying(false)}
         onTimeUpdate={(e) => {
           const el = e.currentTarget;
           if (el.duration) setProgress((el.currentTime / el.duration) * 100);
         }}
         onEnded={() => {
-          setPlaying(false);
-          setProgress(0);
+          if (!isLooping) {
+            setPlaying(false);
+            setProgress(0);
+          }
         }}
       />
       <Artwork src={track.image} alt={track.name} size={44} rounded="lg" />
@@ -83,6 +112,21 @@ export function AudioPreviewBar({ track, onClose }: AudioPreviewBarProps) {
           />
         </div>
       </div>
+
+      <button
+        type="button"
+        onClick={() => setLoopOverride({ trackId: track.id, loop: !isLooping })}
+        aria-label={isLooping ? "Disable loop" : "Enable loop"}
+        title={isLooping ? "Looping enabled" : "Loop disabled"}
+        className={`rounded-full p-2 transition cursor-pointer ${
+          isLooping
+            ? "bg-[var(--accent-soft)] text-[var(--accent)]"
+            : "text-[var(--text-muted)] hover:bg-white/10 hover:text-white"
+        }`}
+      >
+        <Repeat className="h-4 w-4" />
+      </button>
+
       <Volume2 className="hidden h-4 w-4 text-[var(--text-muted)] sm:block" aria-hidden="true" />
       <button
         type="button"
@@ -95,6 +139,7 @@ export function AudioPreviewBar({ track, onClose }: AudioPreviewBarProps) {
       <button
         type="button"
         onClick={() => {
+          pausedByUserRef.current = true;
           audioRef.current?.pause();
           onClose();
         }}
