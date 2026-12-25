@@ -1,5 +1,6 @@
 import type {
   DashboardBundle,
+  RecentStreamItem,
   StatsFmAlbum,
   StatsFmArtist,
   StatsFmTrack,
@@ -127,6 +128,18 @@ export async function fetchTopGenres(
     signal,
   );
   return Array.isArray(data?.items) ? data.items.filter((i) => Boolean(i?.genre?.tag)) : [];
+}
+
+export async function fetchRecentStreams(
+  userId: string,
+  signal?: AbortSignal,
+): Promise<RecentStreamItem[]> {
+  if (!userId.trim()) return [];
+  const data = await fetchJson<{ items?: RecentStreamItem[] | null }>(
+    `/users/${cleanUserId(userId)}/streams/recent`,
+    signal,
+  );
+  return Array.isArray(data?.items) ? data.items.filter((i) => Boolean(i?.track)) : [];
 }
 
 export async function fetchDashboardBundle(

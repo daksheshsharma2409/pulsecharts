@@ -1,8 +1,9 @@
-import type { DashboardBundle, StatsRange } from "@/types/statsfm";
+import type { DashboardBundle, RecentStreamItem, StatsRange } from "@/types/statsfm";
 
-export type SectionKey = "artists" | "tracks" | "albums" | "genres";
+export type SectionKey = "artists" | "tracks" | "albums" | "genres" | "recent";
 
 export const DEFAULT_SECTION_ORDER: SectionKey[] = [
+  "recent",
   "artists",
   "tracks",
   "albums",
@@ -21,12 +22,19 @@ export interface CachedDashboardEntry {
   bundle: DashboardBundle;
 }
 
+export interface CachedRecentEntry {
+  fetchedAt: number;
+  items: RecentStreamItem[];
+}
+
 export const CACHE_TTL_MS = 30 * 60 * 1000;
+export const RECENT_TTL_MS = 3 * 60 * 1000;
 
 export const STORAGE_KEYS = {
   USER_ID: "statsfm_user_id",
   SETTINGS: "spotify_charts_settings_v1",
   CACHE_PREFIX: "pulsecharts_cache_v1:",
+  RECENT_PREFIX: "pulsecharts_recent_v1:",
 } as const;
 
 export const DEFAULT_SETTINGS: AppSettings = {
@@ -178,13 +186,53 @@ export function writeCachedDashboard(
   return fetchedAt;
 }
 
+function recentKey(userId: string): string {
+  return `${STORAGE_KEYS.RECENT_PREFIX}${userId.trim()}`;
+}
+
+export function readCachedRecentStreams(
+  userId: string,
+): (CachedRecentEntry & { isFresh: boolean }) | null {
+  if (typeof window === "undefined" || !userId.trim()) return null;
+  try {
+    const raw = window.localStorage.getItem(recentKey(userId));
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as Partial<CachedRecentEntry>;
+    if (typeof parsed.fetchedAt !== "number" || !Array.isArray(parsed.items)) return null;
+    return {
+      fetchedAt: parsed.fetchedAt,
+      items: parsed.items,
+      isFresh: Date.now() - parsed.fetchedAt < RECENT_TTL_MS,
+    };
+  } catch {
+    return null;
+  }
+}
+
+export function writeCachedRecentStreams(
+  userId: string,
+  items: RecentStreamItem[],
+): number {
+  const fetchedAt = Date.now();
+  if (typeof window === "undefined" || !userId.trim()) return fetchedAt;
+  try {
+    window.localStorage.setItem(recentKey(userId), JSON.stringify({ fetchedAt, items }));
+  } catch {
+    // Ignore storage quota errors for recent cache
+  }
+  return fetchedAt;
+}
+
 export function clearDashboardCache(): void {
   if (typeof window === "undefined") return;
   try {
     const keysToRemove: string[] = [];
     for (let i = 0; i < window.localStorage.length; i++) {
       const k = window.localStorage.key(i);
-      if (k?.startsWith(STORAGE_KEYS.CACHE_PREFIX)) {
+      if (
+        k?.startsWith(STORAGE_KEYS.CACHE_PREFIX) ||
+        k?.startsWith(STORAGE_KEYS.RECENT_PREFIX)
+      ) {
         keysToRemove.push(k);
       }
     }

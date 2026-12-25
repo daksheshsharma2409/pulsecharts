@@ -5,6 +5,7 @@ import { AlertTriangle, Disc3, RefreshCw, Settings2, User } from "lucide-react";
 import { AudioPreviewBar, type PreviewTrackInfo } from "@/components/AudioPreviewBar";
 import { OnboardingModal } from "@/components/OnboardingModal";
 import { RangeSelector } from "@/components/RangeSelector";
+import { RecentStreamsSection } from "@/components/RecentStreamsSection";
 import { SettingsDrawer } from "@/components/SettingsDrawer";
 import { DashboardSkeleton, SectionEmptyCard } from "@/components/StateCards";
 import { StatsOverview } from "@/components/StatsOverview";
@@ -13,19 +14,27 @@ import { TopArtistsSection } from "@/components/TopArtistsSection";
 import { TopGenresSection } from "@/components/TopGenresSection";
 import { TopTracksSection } from "@/components/TopTracksSection";
 import { runDashboardChoreography } from "@/lib/motion";
-import { fetchDashboardBundle } from "@/lib/statsfm";
+import { fetchDashboardBundle, fetchRecentStreams } from "@/lib/statsfm";
 import {
   clearStoredSettings,
   getServerSettingsSnapshot,
   loadSettings,
+  RECENT_TTL_MS,
   readCachedDashboard,
+  readCachedRecentStreams,
   saveSettings,
   subscribeSettings,
   writeCachedDashboard,
+  writeCachedRecentStreams,
   type AppSettings,
   type SectionKey,
 } from "@/lib/storage";
-import { RANGE_OPTIONS, type DashboardBundle, type StatsRange } from "@/types/statsfm";
+import {
+  RANGE_OPTIONS,
+  type DashboardBundle,
+  type RecentStreamItem,
+  type StatsRange,
+} from "@/types/statsfm";
 
 const emptySubscribe = () => () => {};
 
@@ -45,6 +54,7 @@ export function DashboardClient() {
   const range = selectedRange ?? settings.defaultRange;
   const [manualSyncTick, setManualSyncTick] = useState(0);
   const lastManualTickRef = useRef(0);
+  const lastRecentManualTickRef = useRef(0);
 
   const [result, setResult] = useState<{
     key: string;
@@ -52,6 +62,12 @@ export function DashboardClient() {
     fetchedAt: number | null;
     error: string | null;
   }>({ key: "", bundle: null, fetchedAt: null, error: null });
+
+  const [recentState, setRecentState] = useState<{
+    userId: string;
+    items: RecentStreamItem[];
+    fetchedAt: number | null;
+  }>({ userId: "", items: [], fetchedAt: null });
 
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [manualPreview, setManualPreview] = useState<PreviewTrackInfo | null>(null);
@@ -232,6 +248,57 @@ export function DashboardClient() {
     return () => controller.abort();
   }, [activeKey, settings.userId, range, manualSyncTick]);
 
+  // Independent 3-minute polling solely for /streams/recent
+  useEffect(() => {
+    if (!hydrated || !settings.userId) return;
+    const userId = settings.userId;
+    const controller = new AbortController();
+
+    const syncRecent = (force: boolean) => {
+      const cachedRecent = readCachedRecentStreams(userId);
+      if (!force && cachedRecent?.isFresh) {
+        Promise.resolve(cachedRecent).then((entry) => {
+          if (controller.signal.aborted) return;
+          setRecentState({
+            userId,
+            items: entry.items,
+            fetchedAt: entry.fetchedAt,
+          });
+        });
+        return;
+      }
+
+      fetchRecentStreams(userId, controller.signal)
+        .then((items) => {
+          const ts = writeCachedRecentStreams(userId, items);
+          setRecentState({ userId, items, fetchedAt: ts });
+        })
+        .catch((err) => {
+          if (err instanceof Error && err.name === "AbortError") return;
+          if (cachedRecent) {
+            setRecentState({
+              userId,
+              items: cachedRecent.items,
+              fetchedAt: cachedRecent.fetchedAt,
+            });
+          }
+        });
+    };
+
+    const isManual = manualSyncTick !== lastRecentManualTickRef.current;
+    lastRecentManualTickRef.current = manualSyncTick;
+    syncRecent(isManual);
+
+    const intervalId = window.setInterval(() => {
+      syncRecent(true);
+    }, RECENT_TTL_MS);
+
+    return () => {
+      controller.abort();
+      window.clearInterval(intervalId);
+    };
+  }, [hydrated, settings.userId, manualSyncTick]);
+
   useEffect(() => {
     if (!bundle || loading) return;
     return runDashboardChoreography(contentRef.current, true);
@@ -255,17 +322,33 @@ export function DashboardClient() {
     clearStoredSettings();
     setSelectedRange(null);
     setResult({ key: "", bundle: null, fetchedAt: null, error: null });
+    setRecentState({ userId: "", items: [], fetchedAt: null });
     setManualPreview(null);
     setPreviewDismissed(false);
+    setIsAudioPlaying(false);
   }
 
   function triggerManualSync() {
     setManualSyncTick((t) => t + 1);
   }
 
+  const recentStreams = recentState.userId === settings.userId ? recentState.items : [];
+  const recentFetchedAt = recentState.userId === settings.userId ? recentState.fetchedAt : null;
+
   function renderSection(key: SectionKey, forceAll: boolean) {
     if (!bundle) return null;
     switch (key) {
+      case "recent":
+        return (
+          <RecentStreamsSection
+            key="recent"
+            streams={recentStreams}
+            lastFetchedAt={recentFetchedAt}
+            activeTrackId={previewTrack?.id ?? null}
+            isAudioPlaying={isAudioPlaying}
+            onPlayPreview={handleSelectPreview}
+          />
+        );
       case "artists":
         return <TopArtistsSection key="artists" artists={bundle.artists} forceAll={forceAll} />;
       case "tracks":

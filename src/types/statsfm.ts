@@ -175,6 +175,14 @@ export interface TopGenreItem {
   previewArtists: TopArtistItem[];
 }
 
+export interface RecentStreamItem {
+  platform: string | null;
+  endTime: string | null;
+  track: StatsFmTrack;
+  durationMs: number | null;
+  contextId: string | null;
+}
+
 export interface DashboardBundle {
   user: StatsFmUser | null;
   stats: StreamStats | null;

@@ -33,6 +33,7 @@ interface SettingsDrawerProps {
 }
 
 const SECTION_LABELS: Record<SectionKey, string> = {
+  recent: "Recently Played",
   artists: "Artists",
   tracks: "Tracks",
   albums: "Albums",

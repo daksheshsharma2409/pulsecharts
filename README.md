@@ -75,6 +75,7 @@ src/
 │   ├── InlinePreviewPlayer.tsx # Standalone preview player for track pages
 │   ├── OnboardingModal.tsx     # First-visit stats.fm user ID prompt
 │   ├── RangeSelector.tsx       # Compulsory range selector
+│   ├── RecentStreamsSection.tsx # Recently played streams (3-minute auto-sync)
 │   ├── SettingsDrawer.tsx      # User ID, range default, section order, and sync
 │   ├── StateCards.tsx          # Loading skeletons, empty states, and rank badges
 │   ├── StatsOverview.tsx       # Listening summary and featured #1 artwork card
@@ -107,6 +108,7 @@ src/
 | `/users/{userId}/top/tracks?range={range}` | Ranked top tracks, durations, Spotify/Apple previews |
 | `/users/{userId}/top/albums?range={range}` | Ranked top albums, stream counts, listening time |
 | `/users/{userId}/top/genres?range={range}` | Top genres and preview artists |
+| `/users/{userId}/streams/recent` | Recently played tracks (auto-fetched every 3 minutes) |
 | `/artists/{id}`, `/artists/{id}/tracks`, `/artists/{id}/albums` | Artist dossier data |
 | `/tracks/{id}` | Individual track details |
 | `/albums/{id}`, `/albums/{id}/tracks` | Album metadata and tracklist |
@@ -116,6 +118,7 @@ src/
 - `statsfm_user_id`: Connected `stats.fm` user ID.
 - `spotify_charts_settings_v1`: Default range, section order, and hidden sections.
 - `pulsecharts_cache_v1:<userId>:<range>`: Cached dashboard payload and `fetchedAt` timestamp (`30 * 60 * 1000` ms TTL).
+- `pulsecharts_recent_v1:<userId>`: Cached recently played tracks and `fetchedAt` timestamp (`3 * 60 * 1000` ms TTL).
 
 ## Environment Variables
 
