@@ -1,11 +1,24 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Check, Clock3, RefreshCw, RotateCcw, Settings2, X } from "lucide-react";
+import {
+  ArrowDown,
+  ArrowUp,
+  Check,
+  Clock3,
+  Eye,
+  EyeOff,
+  GripVertical,
+  RefreshCw,
+  RotateCcw,
+  Settings2,
+  X,
+} from "lucide-react";
 import {
   clearStoredSettings,
   parseStatsFmUserInput,
   type AppSettings,
+  type SectionKey,
 } from "@/lib/storage";
 import { RANGE_OPTIONS, type StatsRange } from "@/types/statsfm";
 
@@ -18,6 +31,13 @@ interface SettingsDrawerProps {
   onSave: (next: AppSettings) => void;
   onReset: () => void;
 }
+
+const SECTION_LABELS: Record<SectionKey, string> = {
+  artists: "Artists",
+  tracks: "Tracks",
+  albums: "Albums",
+  genres: "Genres",
+};
 
 function formatSyncTime(fetchedAt: number | null): string {
   if (!fetchedAt) return "Not synced yet";
@@ -38,6 +58,8 @@ export function SettingsDrawer({
   onReset,
 }: SettingsDrawerProps) {
   const [draft, setDraft] = useState<AppSettings>(settings);
+  const [draggingKey, setDraggingKey] = useState<SectionKey | null>(null);
+  const [dragOverKey, setDragOverKey] = useState<SectionKey | null>(null);
   const closeBtnRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
@@ -60,6 +82,35 @@ export function SettingsDrawer({
     clearStoredSettings();
     onReset();
     onClose();
+  }
+
+  function toggleSectionVisibility(key: SectionKey) {
+    const isHidden = draft.hiddenSections.includes(key);
+    const nextHidden = isHidden
+      ? draft.hiddenSections.filter((k) => k !== key)
+      : [...draft.hiddenSections, key];
+    setDraft({ ...draft, hiddenSections: nextHidden });
+  }
+
+  function moveSection(fromIdx: number, toIdx: number) {
+    if (toIdx < 0 || toIdx >= draft.sectionOrder.length || fromIdx === toIdx) return;
+    const nextOrder = [...draft.sectionOrder];
+    const [moved] = nextOrder.splice(fromIdx, 1);
+    nextOrder.splice(toIdx, 0, moved);
+    setDraft({ ...draft, sectionOrder: nextOrder });
+  }
+
+  function handleDrop(targetKey: SectionKey) {
+    if (!draggingKey || draggingKey === targetKey) {
+      setDraggingKey(null);
+      setDragOverKey(null);
+      return;
+    }
+    const fromIdx = draft.sectionOrder.indexOf(draggingKey);
+    const toIdx = draft.sectionOrder.indexOf(targetKey);
+    moveSection(fromIdx, toIdx);
+    setDraggingKey(null);
+    setDragOverKey(null);
   }
 
   return (
@@ -106,9 +157,6 @@ export function SettingsDrawer({
                 placeholder="Enter stats.fm user ID or URL"
                 className="rounded-xl border border-white/20 bg-black/50 px-3.5 py-3 font-mono-num text-sm text-white focus:border-[var(--accent)] focus:outline-none"
               />
-              <p className="text-xs text-[var(--text-muted)]">
-                Saved locally in browser <code>localStorage</code>. Clear it to re-open first-time setup.
-              </p>
             </div>
 
             <div className="flex flex-col gap-2">
@@ -134,6 +182,85 @@ export function SettingsDrawer({
               </select>
             </div>
           </form>
+
+          {/* Drag-and-drop Section Order & Visibility */}
+          <div className="flex flex-col gap-3 border-t border-white/10 pt-5">
+            <span className="text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
+              Section Order &amp; Visibility
+            </span>
+            <div className="flex flex-col gap-2">
+              {draft.sectionOrder.map((key, idx) => {
+                const visible = !draft.hiddenSections.includes(key);
+                const isOver = dragOverKey === key && draggingKey !== key;
+                return (
+                  <div
+                    key={key}
+                    draggable
+                    onDragStart={() => setDraggingKey(key)}
+                    onDragOver={(e) => {
+                      e.preventDefault();
+                      setDragOverKey(key);
+                    }}
+                    onDragLeave={() => setDragOverKey(null)}
+                    onDrop={() => handleDrop(key)}
+                    onDragEnd={() => {
+                      setDraggingKey(null);
+                      setDragOverKey(null);
+                    }}
+                    className={`flex items-center justify-between gap-3 rounded-xl border px-3.5 py-2.5 transition cursor-grab active:cursor-grabbing ${
+                      isOver
+                        ? "border-[var(--accent)] bg-[var(--accent-soft)]"
+                        : "border-white/10 bg-black/35"
+                    } ${!visible ? "opacity-55" : ""}`}
+                  >
+                    <div className="flex items-center gap-2.5 min-w-0">
+                      <GripVertical className="h-4 w-4 shrink-0 text-[var(--text-muted)]" aria-hidden="true" />
+                      <span className="text-sm font-semibold text-white">
+                        {SECTION_LABELS[key]}
+                      </span>
+                    </div>
+
+                    <div className="flex items-center gap-1">
+                      <button
+                        type="button"
+                        onClick={() => moveSection(idx, idx - 1)}
+                        disabled={idx === 0}
+                        aria-label={`Move ${SECTION_LABELS[key]} up`}
+                        className="rounded-lg p-1.5 text-[var(--text-secondary)] hover:bg-white/10 hover:text-white disabled:opacity-30 cursor-pointer"
+                      >
+                        <ArrowUp className="h-3.5 w-3.5" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => moveSection(idx, idx + 1)}
+                        disabled={idx === draft.sectionOrder.length - 1}
+                        aria-label={`Move ${SECTION_LABELS[key]} down`}
+                        className="rounded-lg p-1.5 text-[var(--text-secondary)] hover:bg-white/10 hover:text-white disabled:opacity-30 cursor-pointer"
+                      >
+                        <ArrowDown className="h-3.5 w-3.5" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => toggleSectionVisibility(key)}
+                        aria-label={
+                          visible
+                            ? `Hide ${SECTION_LABELS[key]}`
+                            : `Show ${SECTION_LABELS[key]}`
+                        }
+                        className={`rounded-lg p-1.5 transition cursor-pointer ${
+                          visible
+                            ? "text-[var(--accent)] hover:bg-white/10"
+                            : "text-[var(--text-muted)] hover:bg-white/10 hover:text-white"
+                        }`}
+                      >
+                        {visible ? <Eye className="h-4 w-4" /> : <EyeOff className="h-4 w-4" />}
+                      </button>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
 
           {/* Sync Status & Manual Sync */}
           <div className="flex flex-col gap-3 border-t border-white/10 pt-5">

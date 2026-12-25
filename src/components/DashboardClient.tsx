@@ -23,18 +23,18 @@ import {
   subscribeSettings,
   writeCachedDashboard,
   type AppSettings,
+  type SectionKey,
 } from "@/lib/storage";
 import { RANGE_OPTIONS, type DashboardBundle, type StatsRange } from "@/types/statsfm";
 
-type ViewTab = "all" | "artists" | "tracks" | "albums" | "genres";
+type ViewTab = "all" | SectionKey;
 
-const VIEW_TABS: Array<{ id: ViewTab; label: string }> = [
-  { id: "all", label: "Overview" },
-  { id: "artists", label: "Artists" },
-  { id: "tracks", label: "Tracks" },
-  { id: "albums", label: "Albums" },
-  { id: "genres", label: "Genres" },
-];
+const SECTION_LABELS: Record<SectionKey, string> = {
+  artists: "Artists",
+  tracks: "Tracks",
+  albums: "Albums",
+  genres: "Genres",
+};
 
 const emptySubscribe = () => () => {};
 
@@ -67,6 +67,13 @@ export function DashboardClient() {
   const [previewTrack, setPreviewTrack] = useState<PreviewTrackInfo | null>(null);
   const contentRef = useRef<HTMLDivElement>(null);
 
+  const visibleSections = settings.sectionOrder.filter(
+    (key) => !settings.hiddenSections.includes(key),
+  );
+  const visibleKey = visibleSections.join(",");
+  const resolvedTab: ViewTab =
+    activeTab === "all" || visibleSections.includes(activeTab) ? activeTab : "all";
+
   const activeKey =
     hydrated && settings.userId ? `${settings.userId}:${range}:${manualSyncTick}` : "";
   const loading = Boolean(activeKey) && result.key !== activeKey;
@@ -83,7 +90,6 @@ export function DashboardClient() {
 
     const cached = readCachedDashboard(settings.userId, range);
 
-    // Manual sync refreshes all range types so every tab has fresh data
     if (isManualSync) {
       const otherRanges = RANGE_OPTIONS.map((o) => o.value).filter((r) => r !== range);
       Promise.all([
@@ -134,7 +140,6 @@ export function DashboardClient() {
       return () => controller.abort();
     }
 
-    // Serve from localStorage without fetching if fetched within the last 30 minutes
     if (cached?.isFresh) {
       Promise.resolve(cached).then((entry) => {
         if (controller.signal.aborted) return;
@@ -160,7 +165,6 @@ export function DashboardClient() {
       })
       .catch((err) => {
         if (err instanceof Error && err.name === "AbortError") return;
-        // Fallback to stale cached bundle if available during rate limit / network error
         if (cached) {
           setResult({
             key: activeKey,
@@ -193,7 +197,7 @@ export function DashboardClient() {
   useEffect(() => {
     if (!bundle || loading) return;
     return runDashboardChoreography(contentRef.current, true);
-  }, [bundle, loading, activeTab]);
+  }, [bundle, loading, resolvedTab, visibleKey]);
 
   function handleOnboardingComplete(userId: string) {
     saveSettings({ ...settings, userId });
@@ -218,6 +222,28 @@ export function DashboardClient() {
 
   function triggerManualSync() {
     setManualSyncTick((t) => t + 1);
+  }
+
+  function renderSection(key: SectionKey, forceAll: boolean) {
+    if (!bundle) return null;
+    switch (key) {
+      case "artists":
+        return <TopArtistsSection key="artists" artists={bundle.artists} forceAll={forceAll} />;
+      case "tracks":
+        return (
+          <TopTracksSection
+            key="tracks"
+            tracks={bundle.tracks}
+            activeTrackId={previewTrack?.id ?? null}
+            forceAll={forceAll}
+            onPlayPreview={setPreviewTrack}
+          />
+        );
+      case "albums":
+        return <TopAlbumsSection key="albums" albums={bundle.albums} forceAll={forceAll} />;
+      case "genres":
+        return <TopGenresSection key="genres" genres={bundle.genres} forceAll={forceAll} />;
+    }
   }
 
   const showOnboarding = hydrated && !settings.userId;
@@ -349,67 +375,58 @@ export function DashboardClient() {
                   onPlayPreview={setPreviewTrack}
                 />
 
-                {/* Full-Width Section View Switcher */}
-                <div className="flex flex-wrap items-center justify-between gap-4 border-y border-white/10 py-3">
+                {/* Section View Switcher */}
+                <div className="flex flex-wrap items-center gap-2 border-y border-white/10 py-3">
                   <div
                     role="tablist"
                     aria-label="Chart sections"
                     className="flex flex-wrap items-center gap-2"
                   >
-                    {VIEW_TABS.map((tab) => {
-                      const active = activeTab === tab.id;
+                    <button
+                      type="button"
+                      role="tab"
+                      aria-selected={resolvedTab === "all"}
+                      onClick={() => setActiveTab("all")}
+                      className={`rounded-full px-4 py-2 text-sm font-semibold transition cursor-pointer ${
+                        resolvedTab === "all"
+                          ? "bg-white text-black"
+                          : "bg-[var(--bg-card)] text-[var(--text-secondary)] hover:bg-[var(--bg-card-hover)] hover:text-white"
+                      }`}
+                    >
+                      Overview
+                    </button>
+                    {visibleSections.map((key) => {
+                      const active = resolvedTab === key;
                       return (
                         <button
-                          key={tab.id}
+                          key={key}
                           type="button"
                           role="tab"
                           aria-selected={active}
-                          onClick={() => setActiveTab(tab.id)}
+                          onClick={() => setActiveTab(key)}
                           className={`rounded-full px-4 py-2 text-sm font-semibold transition cursor-pointer ${
                             active
                               ? "bg-white text-black"
                               : "bg-[var(--bg-card)] text-[var(--text-secondary)] hover:bg-[var(--bg-card-hover)] hover:text-white"
                           }`}
                         >
-                          {tab.label}
+                          {SECTION_LABELS[key]}
                         </button>
                       );
                     })}
                   </div>
-                  <span className="text-xs sm:text-sm text-[var(--text-muted)]">
-                    Click any artist, track, or album to inspect details
-                  </span>
                 </div>
 
-                {/* Full-Width Uncrowded Sections */}
-                {(activeTab === "all" || activeTab === "artists") && (
-                  <TopArtistsSection
-                    artists={bundle.artists}
-                    forceAll={activeTab === "artists"}
+                {/* Ordered Visible Sections */}
+                {visibleSections.length === 0 ? (
+                  <SectionEmptyCard
+                    title="All chart sections are hidden"
+                    message="Open Settings to re-enable Artists, Tracks, Albums, or Genres."
                   />
-                )}
-
-                {(activeTab === "all" || activeTab === "tracks") && (
-                  <TopTracksSection
-                    tracks={bundle.tracks}
-                    activeTrackId={previewTrack?.id ?? null}
-                    forceAll={activeTab === "tracks"}
-                    onPlayPreview={setPreviewTrack}
-                  />
-                )}
-
-                {(activeTab === "all" || activeTab === "albums") && (
-                  <TopAlbumsSection
-                    albums={bundle.albums}
-                    forceAll={activeTab === "albums"}
-                  />
-                )}
-
-                {(activeTab === "all" || activeTab === "genres") && (
-                  <TopGenresSection
-                    genres={bundle.genres}
-                    forceAll={activeTab === "genres"}
-                  />
+                ) : resolvedTab === "all" ? (
+                  visibleSections.map((key) => renderSection(key, false))
+                ) : (
+                  renderSection(resolvedTab, true)
                 )}
               </>
             )}

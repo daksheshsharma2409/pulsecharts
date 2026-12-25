@@ -1,8 +1,19 @@
 import type { DashboardBundle, StatsRange } from "@/types/statsfm";
 
+export type SectionKey = "artists" | "tracks" | "albums" | "genres";
+
+export const DEFAULT_SECTION_ORDER: SectionKey[] = [
+  "artists",
+  "tracks",
+  "albums",
+  "genres",
+];
+
 export interface AppSettings {
   userId: string;
   defaultRange: StatsRange;
+  sectionOrder: SectionKey[];
+  hiddenSections: SectionKey[];
 }
 
 export interface CachedDashboardEntry {
@@ -21,11 +32,36 @@ export const STORAGE_KEYS = {
 export const DEFAULT_SETTINGS: AppSettings = {
   userId: "",
   defaultRange: "weeks",
+  sectionOrder: DEFAULT_SECTION_ORDER,
+  hiddenSections: [],
 };
 
 let cachedRawKey: string | null = null;
 let cachedSnapshot: AppSettings = DEFAULT_SETTINGS;
 const listeners = new Set<() => void>();
+
+function normalizeSectionOrder(order: unknown): SectionKey[] {
+  if (!Array.isArray(order)) return DEFAULT_SECTION_ORDER;
+  const valid = order.filter((k): k is SectionKey =>
+    DEFAULT_SECTION_ORDER.includes(k as SectionKey),
+  );
+  const unique = Array.from(new Set(valid));
+  for (const key of DEFAULT_SECTION_ORDER) {
+    if (!unique.includes(key)) unique.push(key);
+  }
+  return unique;
+}
+
+function normalizeHiddenSections(hidden: unknown): SectionKey[] {
+  if (!Array.isArray(hidden)) return [];
+  return Array.from(
+    new Set(
+      hidden.filter((k): k is SectionKey =>
+        DEFAULT_SECTION_ORDER.includes(k as SectionKey),
+      ),
+    ),
+  );
+}
 
 function notifyListeners() {
   listeners.forEach((listener) => listener());
@@ -69,6 +105,8 @@ export function loadSettings(): AppSettings {
     cachedSnapshot = {
       userId: (parsed.userId ?? rawUserId).trim(),
       defaultRange: parsed.defaultRange ?? DEFAULT_SETTINGS.defaultRange,
+      sectionOrder: normalizeSectionOrder(parsed.sectionOrder),
+      hiddenSections: normalizeHiddenSections(parsed.hiddenSections),
     };
     return cachedSnapshot;
   } catch {
@@ -82,6 +120,8 @@ export function saveSettings(next: AppSettings): void {
     const cleaned: AppSettings = {
       userId: next.userId.trim(),
       defaultRange: next.defaultRange,
+      sectionOrder: normalizeSectionOrder(next.sectionOrder),
+      hiddenSections: normalizeHiddenSections(next.hiddenSections),
     };
     window.localStorage.setItem(STORAGE_KEYS.USER_ID, cleaned.userId);
     window.localStorage.setItem(STORAGE_KEYS.SETTINGS, JSON.stringify(cleaned));
@@ -128,7 +168,6 @@ export function writeCachedDashboard(
   try {
     window.localStorage.setItem(key, payload);
   } catch {
-    // Evict existing cache entries if storage quota is tight, then retry once
     clearDashboardCache();
     try {
       window.localStorage.setItem(key, payload);
