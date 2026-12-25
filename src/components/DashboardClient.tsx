@@ -94,7 +94,7 @@ export function DashboardClient() {
     remainingSeconds: manualSyncCooldown,
     startCooldown: startManualSyncCooldown,
     resetCooldown: resetManualSyncCooldown,
-  } = useCooldown(30);
+  } = useCooldown(60);
   const {
     remainingSeconds: currentSyncCooldown,
     startCooldown: startCurrentSyncCooldown,
