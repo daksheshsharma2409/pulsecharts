@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Pause, Play, Repeat, Volume2, X } from "lucide-react";
+import { Pause, Play, Repeat, Volume2, VolumeX, X } from "lucide-react";
 import { Artwork } from "@/components/Artwork";
 
 export interface PreviewTrackInfo {
@@ -22,10 +22,14 @@ export function AudioPreviewBar({ track, onClose }: AudioPreviewBarProps) {
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const pausedByUserRef = useRef(false);
   const [playing, setPlaying] = useState(false);
+  const [muted, setMuted] = useState(false);
   const [progress, setProgress] = useState(0);
   const [loopOverride, setLoopOverride] = useState<{ trackId: number; loop: boolean } | null>(
     null,
   );
+
+  const trackId = track?.id ?? null;
+  const previewUrl = track?.previewUrl ?? null;
 
   const isLooping =
     track && loopOverride?.trackId === track.id
@@ -34,16 +38,15 @@ export function AudioPreviewBar({ track, onClose }: AudioPreviewBarProps) {
 
   useEffect(() => {
     const audio = audioRef.current;
-    if (!track || !audio) return;
+    if (!previewUrl || !audio) return;
 
     pausedByUserRef.current = false;
-    audio.src = track.previewUrl;
+    audio.src = previewUrl;
     audio.volume = 0.65;
 
     let retryCleanup: (() => void) | undefined;
 
     audio.play().catch(() => {
-      // Browser blocked unmuted autoplay before first gesture: start automatically on first tap/key
       const startOnGesture = () => {
         if (pausedByUserRef.current) return;
         audio.play().catch(() => {});
@@ -60,7 +63,7 @@ export function AudioPreviewBar({ track, onClose }: AudioPreviewBarProps) {
       retryCleanup?.();
       audio.pause();
     };
-  }, [track]);
+  }, [trackId, previewUrl]);
 
   if (!track) return null;
 
@@ -76,18 +79,28 @@ export function AudioPreviewBar({ track, onClose }: AudioPreviewBarProps) {
     }
   }
 
+  function toggleMute() {
+    const audio = audioRef.current;
+    if (!audio) return;
+    const nextMuted = !audio.muted;
+    audio.muted = nextMuted;
+    setMuted(nextMuted);
+  }
+
   return (
     <div
       role="region"
       aria-label="Track audio preview"
-      className="fixed bottom-4 left-1/2 z-40 flex w-[calc(100%-2rem)] max-w-md -translate-x-1/2 items-center gap-3 rounded-2xl border border-white/15 bg-[#0d1118]/95 p-3 shadow-2xl backdrop-blur-xl"
+      className="fixed bottom-4 left-1/2 z-40 flex w-[calc(100%-2rem)] max-w-md -translate-x-1/2 items-center gap-2.5 rounded-2xl border border-white/15 bg-[#0d1118]/95 p-3 shadow-2xl backdrop-blur-xl"
     >
       <audio
         ref={audioRef}
         loop={isLooping}
+        muted={muted}
         onLoadStart={() => setProgress(0)}
         onPlay={() => setPlaying(true)}
         onPause={() => setPlaying(false)}
+        onVolumeChange={(e) => setMuted(e.currentTarget.muted)}
         onTimeUpdate={(e) => {
           const el = e.currentTarget;
           if (el.duration) setProgress((el.currentTime / el.duration) * 100);
@@ -127,7 +140,20 @@ export function AudioPreviewBar({ track, onClose }: AudioPreviewBarProps) {
         <Repeat className="h-4 w-4" />
       </button>
 
-      <Volume2 className="hidden h-4 w-4 text-[var(--text-muted)] sm:block" aria-hidden="true" />
+      <button
+        type="button"
+        onClick={toggleMute}
+        aria-label={muted ? "Unmute preview" : "Mute preview"}
+        title={muted ? "Unmute" : "Mute"}
+        className={`rounded-full p-2 transition cursor-pointer ${
+          muted
+            ? "bg-rose-500/15 text-rose-300"
+            : "text-[var(--text-secondary)] hover:bg-white/10 hover:text-white"
+        }`}
+      >
+        {muted ? <VolumeX className="h-4 w-4" /> : <Volume2 className="h-4 w-4" />}
+      </button>
+
       <button
         type="button"
         onClick={togglePlay}

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { AlertTriangle, Disc3, RefreshCw, Settings2, User } from "lucide-react";
 import { AudioPreviewBar, type PreviewTrackInfo } from "@/components/AudioPreviewBar";
 import { OnboardingModal } from "@/components/OnboardingModal";
@@ -73,19 +73,21 @@ export function DashboardClient() {
   const firstPlayableTrack = bundle?.tracks.find((item) =>
     Boolean(item.track.spotifyPreview ?? item.track.appleMusicPreview),
   );
-  const autoTopTrack: PreviewTrackInfo | null =
-    !previewDismissed && firstPlayableTrack
-      ? {
-          id: firstPlayableTrack.track.id,
-          name: firstPlayableTrack.track.name,
-          artistNames:
-            firstPlayableTrack.track.artists.map((a) => a.name).join(", ") || "Unknown Artist",
-          image: firstPlayableTrack.track.albums?.[0]?.image ?? null,
-          previewUrl: (firstPlayableTrack.track.spotifyPreview ??
-            firstPlayableTrack.track.appleMusicPreview)!,
-          loop: true,
-        }
-      : null;
+  const autoTopTrack = useMemo<PreviewTrackInfo | null>(() => {
+    if (previewDismissed || !firstPlayableTrack) return null;
+    const url =
+      firstPlayableTrack.track.spotifyPreview ?? firstPlayableTrack.track.appleMusicPreview;
+    if (!url) return null;
+    return {
+      id: firstPlayableTrack.track.id,
+      name: firstPlayableTrack.track.name,
+      artistNames:
+        firstPlayableTrack.track.artists.map((a) => a.name).join(", ") || "Unknown Artist",
+      image: firstPlayableTrack.track.albums?.[0]?.image ?? null,
+      previewUrl: url,
+      loop: true,
+    };
+  }, [previewDismissed, firstPlayableTrack]);
 
   const previewTrack = manualPreview ?? autoTopTrack;
 
