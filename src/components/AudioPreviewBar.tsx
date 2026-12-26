@@ -1,8 +1,13 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { Pause, Play, Repeat, SkipBack, SkipForward, Volume2, VolumeX, X } from "lucide-react";
 import { Artwork } from "@/components/Artwork";
+import {
+  readAudioMuted,
+  subscribeAudioMuted,
+  writeAudioMuted,
+} from "@/lib/storage";
 
 export interface PreviewTrackInfo {
   id: number;
@@ -33,12 +38,24 @@ export function AudioPreviewBar({
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const pausedByUserRef = useRef(false);
   const lastToggleTickRef = useRef(toggleTick);
+  const persistedMuted = useSyncExternalStore(
+    subscribeAudioMuted,
+    readAudioMuted,
+    () => false,
+  );
+  const persistedMutedRef = useRef(persistedMuted);
+  const [browserFallbackMuted, setBrowserFallbackMuted] = useState(false);
   const [playing, setPlaying] = useState(false);
-  const [muted, setMuted] = useState(false);
   const [progress, setProgress] = useState(0);
   const [loopOverride, setLoopOverride] = useState<{ trackId: number; loop: boolean } | null>(
     null,
   );
+
+  const muted = persistedMuted || browserFallbackMuted;
+
+  useEffect(() => {
+    persistedMutedRef.current = persistedMuted;
+  }, [persistedMuted]);
 
   const trackId = track?.id ?? null;
   const previewUrl = track?.previewUrl ?? null;
@@ -59,7 +76,11 @@ export function AudioPreviewBar({
     if (!audio) return;
     if (audio.paused) {
       pausedByUserRef.current = false;
-      audio.muted = false;
+      const shouldMute = persistedMutedRef.current;
+      if (!shouldMute) {
+        setBrowserFallbackMuted(false);
+      }
+      audio.muted = shouldMute;
       audio.play().catch(() => {});
     } else {
       pausedByUserRef.current = true;
@@ -74,6 +95,7 @@ export function AudioPreviewBar({
     pausedByUserRef.current = false;
     audio.src = previewUrl;
     audio.volume = 0.65;
+    audio.muted = persistedMutedRef.current;
 
     let cancelled = false;
     let retryCleanup: (() => void) | undefined;
@@ -83,7 +105,9 @@ export function AudioPreviewBar({
         const target = e.target as HTMLElement | null;
         if (target?.closest?.("[data-audio-control]")) return;
         if (pausedByUserRef.current || cancelled) return;
-        audio.muted = false;
+        const shouldStayMuted = persistedMutedRef.current;
+        setBrowserFallbackMuted(false);
+        audio.muted = shouldStayMuted;
         if (!unmuteOnly || audio.paused) {
           audio.play().catch(() => {});
         }
@@ -100,17 +124,25 @@ export function AudioPreviewBar({
 
     audio.play().catch(() => {
       if (cancelled || pausedByUserRef.current) return;
-      // Fallback 1: browsers allow muted autoplay immediately; unmute on first non-control interaction
+      // Fallback 1: browsers allow muted autoplay immediately; unmute on first non-control interaction (unless user saved muted)
       audio.muted = true;
+      if (!persistedMutedRef.current) {
+        setBrowserFallbackMuted(true);
+      }
       audio
         .play()
         .then(() => {
-          if (!cancelled) attachGestureRecovery(true);
+          if (!cancelled && !persistedMutedRef.current) {
+            attachGestureRecovery(true);
+          }
         })
         .catch(() => {
-          // Fallback 2: start unmuted on first gesture outside audio controls
-          audio.muted = false;
-          if (!cancelled) attachGestureRecovery(false);
+          // Fallback 2: start on first gesture outside audio controls respecting saved mute state
+          if (!cancelled) {
+            setBrowserFallbackMuted(false);
+            audio.muted = persistedMutedRef.current;
+            attachGestureRecovery(false);
+          }
         });
     });
 
@@ -138,9 +170,10 @@ export function AudioPreviewBar({
   function toggleMute() {
     const audio = audioRef.current;
     if (!audio) return;
-    const nextMuted = !audio.muted;
+    const nextMuted = !muted;
+    setBrowserFallbackMuted(false);
+    writeAudioMuted(nextMuted);
     audio.muted = nextMuted;
-    setMuted(nextMuted);
   }
 
   return (
@@ -157,7 +190,6 @@ export function AudioPreviewBar({
         onLoadStart={() => setProgress(0)}
         onPlay={() => setPlaying(true)}
         onPause={() => setPlaying(false)}
-        onVolumeChange={(e) => setMuted(e.currentTarget.muted)}
         onTimeUpdate={(e) => {
           const el = e.currentTarget;
           if (el.duration) setProgress((el.currentTime / el.duration) * 100);

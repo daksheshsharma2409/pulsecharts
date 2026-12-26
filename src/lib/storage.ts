@@ -44,6 +44,7 @@ export const CURRENT_COOLDOWN_MS = 15 * 1000;
 export const STORAGE_KEYS = {
   USER_ID: "statsfm_user_id",
   SETTINGS: "spotify_charts_settings_v1",
+  AUDIO_MUTED: "pulsecharts_audio_muted_v1",
   CACHE_PREFIX: "pulsecharts_cache_v1:",
   RECENT_PREFIX: "pulsecharts_recent_v1:",
   CURRENT_PREFIX: "pulsecharts_current_v1:",
@@ -292,14 +293,56 @@ export function clearDashboardCache(): void {
   }
 }
 
+const audioMutedListeners = new Set<() => void>();
+
+export function subscribeAudioMuted(listener: () => void): () => void {
+  audioMutedListeners.add(listener);
+  if (typeof window === "undefined") {
+    return () => {
+      audioMutedListeners.delete(listener);
+    };
+  }
+  const onStorage = (e: StorageEvent) => {
+    if (e.key === STORAGE_KEYS.AUDIO_MUTED || e.key === null) {
+      listener();
+    }
+  };
+  window.addEventListener("storage", onStorage);
+  return () => {
+    audioMutedListeners.delete(listener);
+    window.removeEventListener("storage", onStorage);
+  };
+}
+
+export function readAudioMuted(): boolean {
+  if (typeof window === "undefined") return false;
+  try {
+    return window.localStorage.getItem(STORAGE_KEYS.AUDIO_MUTED) === "true";
+  } catch {
+    return false;
+  }
+}
+
+export function writeAudioMuted(muted: boolean): void {
+  if (typeof window === "undefined") return;
+  try {
+    window.localStorage.setItem(STORAGE_KEYS.AUDIO_MUTED, muted ? "true" : "false");
+    audioMutedListeners.forEach((listener) => listener());
+  } catch {
+    // Ignore storage quota or privacy mode errors
+  }
+}
+
 export function clearStoredSettings(): void {
   if (typeof window === "undefined") return;
   try {
     window.localStorage.removeItem(STORAGE_KEYS.USER_ID);
     window.localStorage.removeItem(STORAGE_KEYS.SETTINGS);
+    window.localStorage.removeItem(STORAGE_KEYS.AUDIO_MUTED);
     clearDashboardCache();
     cachedRawKey = null;
     notifyListeners();
+    audioMutedListeners.forEach((listener) => listener());
   } catch {
     // Ignore storage errors
   }
